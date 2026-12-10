@@ -11,7 +11,13 @@ $stores = array_values(array_intersect(['android', 'ios'], $p['platforms']));
 $outLabel = ['web' => 'out.web', 'android' => 'out.android', 'ios' => 'out.ios'];
 $outIcon = ['web' => 'web', 'android' => 'play', 'ios' => 'store'];
 $reportOpen = !empty($old['_report']);
+$preview = !empty($preview);
+// Aperçu : liens directs (non comptés) ; fiche publique : sortie comptée.
+$outHref = static fn(string $pl) => $preview ? e((string) $p[Catalog::URL_COL[$pl]]) : out_url($p, $pl);
 ?>
+<?php if ($preview): ?>
+<div class="preview-bar"><div class="w"><?= icon('eye') ?><span><?= e(t('dev.preview.banner')) ?></span><a class="btn s sm" href="<?= href('/dev/projets/' . (int) $p['id'] . '/modifier') ?>"><?= e(t('dev.preview.back')) ?></a></div></div>
+<?php endif; ?>
 <div style="--c:<?= e($p['accent_color']) ?>">
 <section class="fh">
   <div class="w" style="display:block;padding-bottom:0">
@@ -30,10 +36,11 @@ $reportOpen = !empty($old['_report']);
       <div class="chips"><?php if (!empty($p['cat_name'])): ?><span class="pl"><?= e($p['cat_name']) ?></span><?php endif; ?><?= platform_chips($p) ?></div>
       <div class="outs" data-outs>
         <?php foreach ($p['platforms'] as $pl): ?>
-        <a class="btn <?= $pl === 'web' ? 's' : 'k' ?>" href="<?= out_url($p, $pl) ?>" target="_blank" rel="nofollow noopener"><?= icon($outIcon[$pl]) ?><span><?= e(t($outLabel[$pl])) ?></span></a>
+        <a class="btn <?= $pl === 'web' ? 's' : 'k' ?>" href="<?= $outHref($pl) ?>" target="_blank" rel="nofollow noopener"><?= icon($outIcon[$pl]) ?><span><?= e(t($outLabel[$pl])) ?></span></a>
         <?php endforeach; ?>
       </div>
       <?php if ($stores): ?><p class="store-note"><?= e(t('project.store_note')) ?></p><?php endif; ?>
+      <?php if (!$preview): ?>
       <div class="sec-acts">
         <?= Pepite\View::partial('partials/fav-button', ['p' => $p, 'on' => $isFav]) ?>
         <details class="rep"<?= $reportOpen ? ' open' : '' ?>>
@@ -56,6 +63,7 @@ $reportOpen = !empty($old['_report']);
           </form>
         </details>
       </div>
+      <?php endif; ?>
     </div>
     <div class="fvis"><?= Pepite\View::partial('partials/visual', ['p' => $p, 'eager' => true]) ?></div>
   </div>
@@ -124,10 +132,10 @@ $reportOpen = !empty($old['_report']);
 <?php if ($p['platforms']): ?>
 <div class="cta" data-cta>
   <?php foreach ($stores ?: ['web'] as $pl): ?>
-  <a class="btn <?= $pl === 'web' ? 'p' : 'k' ?>" href="<?= out_url($p, $pl) ?>" target="_blank" rel="nofollow noopener" aria-label="<?= e(t($outLabel[$pl])) ?>"><?= icon($outIcon[$pl]) ?><span><?= e(t('out.short.' . $pl)) ?></span></a>
+  <a class="btn <?= $pl === 'web' ? 'p' : 'k' ?>" href="<?= $outHref($pl) ?>" target="_blank" rel="nofollow noopener" aria-label="<?= e(t($outLabel[$pl])) ?>"><?= icon($outIcon[$pl]) ?><span><?= e(t('out.short.' . $pl)) ?></span></a>
   <?php endforeach; ?>
   <?php if ($stores && in_array('web', $p['platforms'], true)): ?>
-  <a class="btn s ico" href="<?= out_url($p, 'web') ?>" target="_blank" rel="nofollow noopener" aria-label="<?= e(t('out.web')) ?>"><?= icon('web') ?></a>
+  <a class="btn s ico" href="<?= $outHref('web') ?>" target="_blank" rel="nofollow noopener" aria-label="<?= e(t('out.web')) ?>"><?= icon('web') ?></a>
   <?php endif; ?>
 </div>
 <?php endif; ?>

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const PEPITE_VERSION = '1.2.0-lot2';
+const PEPITE_VERSION = '1.3.0-lot3';
 define('PRIVATE_DIR', __DIR__);
 
 $configFile = PRIVATE_DIR . '/config.php';
@@ -20,7 +20,7 @@ $config = require $configFile;
 // Après un patch : vide le cache PHP (OPcache) une fois, pour que tous les fichiers mis à jour
 // soient pris en compte immédiatement, même si l'hébergeur revalide rarement les fichiers.
 $versionFile = PRIVATE_DIR . '/storage/cache/version.txt';
-if (@file_get_contents($versionFile) !== PEPITE_VERSION) {
+if (!defined('PEPITE_CLI') && @file_get_contents($versionFile) !== PEPITE_VERSION) {
     if (function_exists('opcache_reset')) {
         @opcache_reset();
     }
@@ -46,4 +46,8 @@ spl_autoload_register(static function (string $class): void {
 
 require PRIVATE_DIR . '/src/helpers.php';
 
+if (defined('PEPITE_CLI')) {
+    Pepite\App::configure($config);
+    return;
+}
 Pepite\App::run($config);

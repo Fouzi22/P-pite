@@ -11,6 +11,13 @@ final class App
     private static string $basePath = '';
     private static string $path = '/';
 
+    /** Configuration seule, sans requête HTTP (scripts en ligne de commande, tâches planifiées). */
+    public static function configure(array $config): void
+    {
+        self::$config = $config;
+        I18n::set((string) ($config['default_lang'] ?? 'fr'));
+    }
+
     public static function run(array $config): void
     {
         self::$config = $config;
@@ -53,6 +60,13 @@ final class App
         self::$path = $path;
 
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        // Envoi plus lourd que post_max_size : PHP vide $_POST et $_FILES. On l'explique au lieu d'un faux « session expirée ».
+        $length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($method === 'POST' && $_POST === [] && $length > Uploads::iniBytes((string) ini_get('post_max_size'))) {
+            Session::flash('error', t('upload.post_too_big', ['max' => Uploads::human(Uploads::maxBytes())]));
+            $back = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
+            self::redirect(preg_match('#^/(fr|ar|en)/[a-z0-9/_-]*$#', $back) ? substr($back, strlen(self::$basePath)) : '/' . $m[1] . '/');
+        }
         if ($method === 'POST' && !Csrf::check($_POST['_csrf'] ?? null)) {
             // 403 standard (Apache transforme les codes inconnus comme 419 en 500), message « session expirée ».
             throw new HttpException(403, 'csrf');

@@ -53,6 +53,17 @@ return [
     ['GET',  '/compte',                 [FavoriteController::class, 'index'], ['client', 'developer']],
     ['POST', '/favoris/(\d+)',          [FavoriteController::class, 'toggle'], ['client', 'developer']],
     ['GET',  '/dev',                    [DevController::class, 'home'], ['developer']],
+    ['GET',  '/dev/projets/nouveau',    [DevController::class, 'newForm'], ['developer']],
+    ['POST', '/dev/projets/nouveau',    [DevController::class, 'create'], ['developer']],
+    ['GET',  '/dev/projets/(\d+)/modifier', [DevController::class, 'editForm'], ['developer']],
+    ['POST', '/dev/projets/(\d+)/modifier', [DevController::class, 'save'], ['developer']],
+    ['GET',  '/dev/projets/(\d+)/apercu',   [DevController::class, 'preview'], ['developer']],
+    ['POST', '/dev/projets/(\d+)/retirer',  [DevController::class, 'withdraw'], ['developer']],
+    ['POST', '/dev/projets/(\d+)/supprimer', [DevController::class, 'delete'], ['developer']],
+    ['GET',  '/dev/projets/(\d+)/statistiques', [DevController::class, 'stats'], ['developer']],
+    ['GET',  '/dev/statistiques',       [DevController::class, 'statsAll'], ['developer']],
+    ['GET',  '/dev/studio',             [DevController::class, 'studio'], ['developer']],
+    ['POST', '/dev/studio',             [DevController::class, 'saveStudio'], ['developer']],
     ['GET',  '/moderation',             [ModerationController::class, 'home'], ['moderator', 'admin']],
 
     // Administration

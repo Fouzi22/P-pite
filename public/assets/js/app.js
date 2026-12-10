@@ -193,4 +193,56 @@
     const app = document.querySelector('.app');
     new IntersectionObserver((es) => { app.classList.toggle('outs-vis', es[0].isIntersecting); }).observe(outs);
   }
+
+  // ----- Espace développeur -----
+  // Compteur de caractères (champs avec data-count et maxlength).
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const out = el.closest('.field') && el.closest('.field').querySelector('.cnt');
+    if (!out) return;
+    const max = Number(el.getAttribute('maxlength')) || 0;
+    const upd = () => { out.textContent = el.value.length + ' / ' + max; out.classList.toggle('near', max && el.value.length > max * 0.9); };
+    el.addEventListener('input', upd);
+    upd();
+  });
+
+  // Langue d'origine : met à jour les mentions « langue d'origine » / « facultatif » et ouvre la bonne langue.
+  const orig = document.querySelector('[data-orig]');
+  if (orig) {
+    const sync = () => {
+      document.querySelectorAll('.lang-box').forEach((b) => {
+        const isO = b.dataset.lang === orig.value;
+        b.querySelector('.lb-orig').hidden = !isO;
+        b.querySelector('.lb-opt').hidden = isO;
+        if (isO) b.open = true;
+      });
+    };
+    orig.addEventListener('change', sync);
+  }
+
+  // Fichiers : nom affiché et taille vérifiée avant l'envoi (limite de l'hébergement).
+  const dform = document.querySelector('.dform');
+  if (dform) {
+    const maxBytes = Number(dform.dataset.maxbytes) || 0;
+    let dirty = false;
+    dform.addEventListener('input', () => { dirty = true; });
+    dform.addEventListener('change', () => { dirty = true; });
+    dform.addEventListener('submit', () => { dirty = false; });
+    window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    dform.querySelectorAll('input[data-file]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const label = inp.closest('.file-btn');
+        let note = label.parentElement.querySelector('.file-name');
+        if (!note) { note = document.createElement('span'); note.className = 'file-name'; label.after(note); }
+        const files = Array.from(inp.files);
+        const big = files.filter((f) => maxBytes && f.size > maxBytes);
+        note.classList.toggle('bad', big.length > 0);
+        note.textContent = big.length
+          ? (document.documentElement.lang === 'ar' ? 'ملف كبير جدًا: ' : document.documentElement.lang === 'en' ? 'File too large: ' : 'Fichier trop lourd : ') + big.map((f) => f.name).join(', ')
+          : files.map((f) => f.name).join(', ');
+        if (big.length) inp.value = '';
+      });
+    });
+    const sum = document.querySelector('.err-sum');
+    if (sum) sum.focus();
+  }
 })();

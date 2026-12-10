@@ -189,4 +189,28 @@ final class Catalog
         $used = isset($p['texts'][$lang]) ? $lang : ($p['texts'] ? (isset($p['texts'][$p['original_lang']]) ? $p['original_lang'] : (string) array_key_first($p['texts'])) : $lang);
         return ['text' => (string) ($t[$field] ?? ''), 'lang' => $used, 'fallback' => $used !== $lang];
     }
+
+    /** Aperçu d'une version non publiée, avec la même forme que find() (pour le développeur). */
+    public static function fromRevision(array $project, int $revId): array
+    {
+        $l = I18n::lang();
+        $row = Db::one(
+            "SELECT p.id, p.slug, p.owner_id, COALESCE(x.accent_color, p.accent_color) AS accent_color, COALESCE(p.live_at, NOW()) AS live_at, p.approved_at,
+                r.id AS rev_id, r.name, r.is_free, r.original_lang, r.product_langs, r.sector, r.keywords,
+                r.website_url, r.android_url, r.ios_url, r.logo_path, r.cover_path, r.category_id,
+                c.slug AS cat_slug, c.icon AS cat_icon, c.name_{$l} AS cat_name,
+                u.display_name AS studio, sp.slug AS studio_slug, sp.bio AS studio_bio
+             FROM projects p JOIN project_revisions r ON r.id = ? AND r.project_id = p.id
+             JOIN users u ON u.id = p.owner_id
+             LEFT JOIN project_revision_extras x ON x.revision_id = r.id
+             LEFT JOIN studio_profiles sp ON sp.user_id = u.id
+             LEFT JOIN categories c ON c.id = r.category_id
+             WHERE p.id = ?",
+            [$revId, $project['id']]
+        );
+        $p = self::hydrate([$row])[0];
+        $p['texts'] = array_column(Db::all('SELECT lang, tagline, description, features FROM project_revision_texts WHERE revision_id = ?', [$revId]), null, 'lang');
+        $p['images'] = Db::all('SELECT path, width, height FROM project_images WHERE revision_id = ? ORDER BY sort_order, id', [$revId]);
+        return $p;
+    }
 }

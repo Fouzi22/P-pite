@@ -8,9 +8,10 @@ $items = match ($role) {
     ],
     'developer' => [
         ['dashboard', '/dev', 'grid'],
-        ['projects', null, 'folder'],
+        ['new_project', '/dev/projets/nouveau', 'plus'],
+        ['stats', '/dev/statistiques', 'chart'],
+        ['studio', '/dev/studio', 'user'],
         ['favorites', '/compte', 'heart'],
-        ['stats', null, 'chart'],
         ['boost', null, 'rocket'],
         ['orders', null, 'card'],
         ['profile', '/compte/profil', 'user'],
