@@ -1,0 +1,13 @@
+PÉPITE · PATCH 002 · LOT 2 (catalogue, fiches, favoris, signalements, statistiques)
+
+1. Gestionnaire de fichiers cPanel › /home/footba36/pepite/ › Charger pepite-patch-002.zip
+2. Clic droit › Extraire dans /home/footba36/pepite/ (accepter le remplacement des fichiers)
+3. phpMyAdmin › votre base › Importer › private/sql/migrations/002_lot2_catalogue.sql
+   (téléchargez-le d'abord depuis le Gestionnaire de fichiers, ou utilisez le fichier livré à côté du patch)
+   N'importez PAS 001_lot1_socle.sql : il est déjà en place depuis l'installation.
+4. Supprimez le ZIP.
+
+Votre config.php et vos données ne sont pas modifiés.
+
+Facultatif : pack de démonstration (pepite-demo.zip) pour tester le catalogue
+avant la publication de vrais projets. Voir LISEZMOI-DEMO.txt dans ce pack.

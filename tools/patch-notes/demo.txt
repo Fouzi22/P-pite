@@ -1,0 +1,17 @@
+PÉPITE · PACK DE DÉMONSTRATION (FACULTATIF)
+
+8 projets et studios FICTIFS, avec captures d'écran, sélection de la rédaction
+et 30 jours de statistiques fictives. Sert uniquement à tester le catalogue.
+
+Installer
+1. Gestionnaire de fichiers › /home/footba36/pepite/ › Charger pepite-demo.zip › Extraire.
+   Les images arrivent dans public/uploads/demo/.
+2. phpMyAdmin › Importer › private/sql/demo/demo-installer.sql
+   (réimportable sans créer de doublons)
+
+Retirer (avant l'ouverture publique)
+1. phpMyAdmin › Importer › private/sql/demo/demo-retirer.sql
+2. Gestionnaire de fichiers › supprimez le dossier public/uploads/demo/
+
+Les comptes des studios fictifs utilisent des adresses @pepite.invalid et ne
+peuvent pas se connecter.

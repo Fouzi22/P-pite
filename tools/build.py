@@ -12,7 +12,10 @@ import os, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
-FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+import time
+# Date de fabrication : l'extraction cPanel conserve les dates des fichiers ; une date fixe empêcherait
+# OPcache et les navigateurs de voir qu'un fichier a changé.
+FIXED_TIME = time.localtime()[:6]
 
 def excluded(rel):
     if rel == 'private/config.php':
@@ -75,13 +78,33 @@ def patch(num, ref):
     with zipfile.ZipFile(out, 'w') as z:
         for rel in sorted(added):
             add(z, rel)
-        note = 'Patch %s : fichiers ajoutés ou modifiés depuis %s\n\n' % (num, ref) + '\n'.join(sorted(added))
+        notes = os.path.join(ROOT, 'tools/patch-notes/%s.txt' % num)
+        note = (open(notes, encoding='utf-8').read() + '\n\n') if os.path.exists(notes) else ''
+        note += 'Fichiers ajoutés ou modifiés (%d) :\n' % len(added) + '\n'.join(sorted(added))
         if deleted:
             note += '\n\nFichiers à supprimer à la main :\n' + '\n'.join(sorted(deleted))
         z.writestr(zipfile.ZipInfo('PATCH-%s.txt' % num, FIXED_TIME), note + '\n')
     print(out, len(added), 'fichiers,', len(deleted), 'suppression(s)')
 
+def demo(name):
+    """Pack de démonstration facultatif : images dans public/uploads/demo/ et scripts SQL."""
+    os.makedirs(DIST, exist_ok=True)
+    src = os.path.join(ROOT, 'demo')
+    out = os.path.join(DIST, name + '.zip')
+    with zipfile.ZipFile(out, 'w') as z:
+        for dirpath, _, names in os.walk(src):
+            for n in sorted(names):
+                full = os.path.join(dirpath, n)
+                rel = os.path.relpath(full, src).replace(os.sep, '/')
+                info = zipfile.ZipInfo(rel, FIXED_TIME); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
+                with open(full, 'rb') as f:
+                    z.writestr(info, f.read())
+        z.writestr(zipfile.ZipInfo('LISEZMOI-DEMO.txt', FIXED_TIME), open(os.path.join(ROOT, 'tools/patch-notes/demo.txt'), encoding='utf-8').read())
+    print(out)
+
 if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'demo':
+        demo(sys.argv[2]); sys.exit(0)
     if len(sys.argv) >= 3 and sys.argv[1] == 'full':
         full(sys.argv[2])
     elif len(sys.argv) >= 4 and sys.argv[1] == 'patch':

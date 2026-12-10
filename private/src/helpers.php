@@ -43,7 +43,7 @@ function href(string $path = '/', array $query = [], ?string $lang = null): stri
 function asset(string $path): string
 {
     $file = (defined('PUBLIC_DIR') ? PUBLIC_DIR : '') . '/assets/' . $path;
-    $v = is_file($file) ? (string) filemtime($file) : PEPITE_VERSION;
+    $v = PEPITE_VERSION . (is_file($file) ? '-' . filemtime($file) : '');
     return e(App::basePath() . '/assets/' . $path . '?v=' . $v);
 }
 
