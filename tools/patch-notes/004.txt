@@ -1,0 +1,13 @@
+PÉPITE · PATCH 004 · LOT 4 (modération)
+
+1. Gestionnaire de fichiers cPanel › /home/footba36/pepite/ › Charger pepite-patch-004.zip
+2. Clic droit › Extraire dans /home/footba36/pepite/ (accepter le remplacement des fichiers)
+3. Supprimez le ZIP.
+
+Aucune migration SQL pour ce patch : rien à importer dans phpMyAdmin.
+Prérequis : les patchs 002 et 003 doivent déjà être installés.
+
+Pour nommer un modérateur : la personne crée un compte, puis
+Administration › Utilisateurs et rôles › son compte › Rôle : Modérateur.
+
+Votre config.php et vos données ne sont pas modifiés.
