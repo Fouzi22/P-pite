@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+
+use Pepite\Controllers\AccountController;
+use Pepite\Controllers\AdminController;
+use Pepite\Controllers\AuthController;
+use Pepite\Controllers\DevController;
+use Pepite\Controllers\InstallController;
+use Pepite\Controllers\ModerationController;
+use Pepite\Controllers\PublicController;
+
+/*
+ * [méthode, chemin (regex, sans la langue), [contrôleur, action], accès]
+ * accès : null = tout le monde ; 'guest' = non connecté ; 'auth' = tout compte connecté ;
+ *         ['role', ...] = rôles autorisés. Le contrôle est fait par le routeur à chaque requête.
+ */
+return [
+    // Public
+    ['GET',  '/',                       [PublicController::class, 'home'], null],
+    ['GET',  '/catalogue',              [PublicController::class, 'catalogue'], null],
+    ['GET',  '/sponsorise',             [PublicController::class, 'sponsored'], null],
+    ['GET',  '/contact',                [PublicController::class, 'contact'], null],
+    ['GET',  '/mentions-legales',       [PublicController::class, 'legal'], null],
+    ['GET',  '/confidentialite',        [PublicController::class, 'privacy'], null],
+
+    // Comptes
+    ['GET',  '/connexion',              [AuthController::class, 'loginForm'], 'guest'],
+    ['POST', '/connexion',              [AuthController::class, 'login'], 'guest'],
+    ['GET',  '/inscription',            [AuthController::class, 'registerForm'], 'guest'],
+    ['POST', '/inscription',            [AuthController::class, 'register'], 'guest'],
+    ['POST', '/deconnexion',            [AuthController::class, 'logout'], 'auth'],
+    ['GET',  '/mot-de-passe-oublie',    [AuthController::class, 'forgotForm'], 'guest'],
+    ['POST', '/mot-de-passe-oublie',    [AuthController::class, 'forgot'], 'guest'],
+    ['GET',  '/reinitialiser/([a-f0-9]{64})', [AuthController::class, 'resetForm'], null],
+    ['POST', '/reinitialiser/([a-f0-9]{64})', [AuthController::class, 'reset'], null],
+
+    // Premier administrateur
+    ['GET',  '/installation',           [InstallController::class, 'form'], null],
+    ['POST', '/installation',           [InstallController::class, 'create'], null],
+
+    // Profil (tous les rôles)
+    ['GET',  '/compte/profil',          [AccountController::class, 'profile'], 'auth'],
+    ['POST', '/compte/profil',          [AccountController::class, 'saveProfile'], 'auth'],
+    ['POST', '/compte/mot-de-passe',    [AccountController::class, 'changePassword'], 'auth'],
+
+    // Espaces
+    ['GET',  '/compte',                 [AccountController::class, 'home'], ['client']],
+    ['GET',  '/dev',                    [DevController::class, 'home'], ['developer']],
+    ['GET',  '/moderation',             [ModerationController::class, 'home'], ['moderator', 'admin']],
+
+    // Administration
+    ['GET',  '/admin',                  [AdminController::class, 'overview'], ['admin']],
+    ['GET',  '/admin/utilisateurs',     [AdminController::class, 'users'], ['admin']],
+    ['GET',  '/admin/utilisateurs/(\d+)', [AdminController::class, 'user'], ['admin']],
+    ['POST', '/admin/utilisateurs/(\d+)/role',     [AdminController::class, 'changeRole'], ['admin']],
+    ['POST', '/admin/utilisateurs/(\d+)/suspendre', [AdminController::class, 'suspend'], ['admin']],
+    ['POST', '/admin/utilisateurs/(\d+)/restaurer', [AdminController::class, 'restore'], ['admin']],
+    ['GET',  '/admin/journal',          [AdminController::class, 'log'], ['admin']],
+    ['GET',  '/admin/parametres',       [AdminController::class, 'settings'], ['admin']],
+    ['POST', '/admin/parametres',       [AdminController::class, 'saveSettings'], ['admin']],
+];

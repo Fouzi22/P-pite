@@ -1,0 +1,35 @@
+<?php
+// Vérifie que fr, ar et en ont les mêmes clés et que chaque clé utilisée dans le code existe.
+// Usage : php tools/check-translations.php
+$root = dirname(__DIR__) . '/private';
+$langs = [];
+foreach (['fr', 'ar', 'en'] as $l) {
+    $langs[$l] = require "$root/lang/$l.php";
+}
+$fail = 0;
+foreach ($langs as $l => $s) {
+    foreach (array_diff(array_keys($langs['fr']), array_keys($s)) as $k) { echo "[$l] manquante : $k\n"; $fail++; }
+    foreach (array_diff(array_keys($s), array_keys($langs['fr'])) as $k) { echo "[$l] en trop : $k\n"; $fail++; }
+}
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+foreach ($it as $f) {
+    if ($f->getExtension() !== 'php' || str_contains($f->getPathname(), '/lang/')) continue;
+    preg_match_all("/\\b(?:t|tp)\\('([a-z0-9_.]+)'/", file_get_contents($f->getPathname()), $m);
+    foreach ($m[1] as $k) {
+        if (str_ends_with($k, '.')) continue; // clé dynamique
+        if (!isset($langs['fr'][$k])) { echo "[code] clé inconnue : $k (" . basename($f->getPathname()) . ")\n"; $fail++; }
+    }
+}
+$dynamic = [];
+foreach (['menu.' => ['favorites','profile','dashboard','projects','stats','boost','orders','queue','reports','history','overview','categories','selections','offers','campaigns','users','translations','settings','log'],
+          'role.' => ['client','developer','moderator','admin'], 'space.' => ['client','developer','moderator','admin'], 'status.' => ['active','suspended']] as $p => $list) {
+    foreach ($list as $x) $dynamic[] = $p . $x;
+}
+foreach ([400,403,404,405,410,419,422,429,500] as $c) { $dynamic[] = "error.$c.title"; $dynamic[] = "error.$c.text"; }
+foreach (['user.registered','install.first_admin','user.role_changed','user.suspended','user.restored','user.password_reset','user.password_changed','user.email_changed','settings.updated'] as $a) $dynamic[] = "audit.$a";
+foreach (['sponsored','contact','legal','privacy'] as $p) { $dynamic[] = "page.$p.title"; $dynamic[] = "page.$p.body"; }
+foreach (['site_name','contact_email','receipt_email','ccp_holder_last_name','ccp_holder_first_name','ccp_rib','order_expiry_days'] as $s) $dynamic[] = "settings.$s";
+foreach (['val.required','val.email','val.min','val.max','val.password_min','val.same','val.choice','val.accepted','auth.error.invalid','auth.error.suspended','auth.error.throttled','auth.error.email_taken','admin.error.last_admin','admin.error.self','admin.settings.error.rib','admin.settings.error.expiry','install.error.key','profile.error.current_password'] as $k) $dynamic[] = $k;
+foreach ($dynamic as $k) if (!isset($langs['fr'][$k])) { echo "[dyn] clé inconnue : $k\n"; $fail++; }
+echo $fail ? "$fail problème(s)\n" : "Traductions complètes : " . count($langs['fr']) . " clés × 3 langues\n";
+exit($fail ? 1 : 0);

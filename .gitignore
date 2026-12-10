@@ -1,0 +1,6 @@
+private/config.php
+private/storage/**/*
+!private/storage/**/.htaccess
+!private/storage/**/.gitkeep
+dist/
+node_modules/

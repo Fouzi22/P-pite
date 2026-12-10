@@ -1,0 +1,17 @@
+<?php
+$d = $r['details'] ? (json_decode($r['details'], true) ?: []) : [];
+$vars = [
+    'actor' => $r['actor_name'] ?? t('audit.system'),
+    'target' => $r['target_name'] ?? ($r['target_id'] ? '#' . $r['target_id'] : ''),
+    'from' => isset($d['from']) ? role_label($d['from']) : '',
+    'to' => isset($d['to']) ? role_label($d['to']) : '',
+    'role' => isset($d['role']) ? role_label($d['role']) : '',
+    'reason' => $d['reason'] ?? '',
+    'fields' => isset($d['fields']) ? implode(', ', array_map(static fn($f) => t('settings.' . $f), $d['fields'])) : '',
+];
+$key = 'audit.' . $r['action'];
+$text = t($key, $vars);
+echo e($text === $key ? $r['action'] : $text);
+if ($r['target_type'] === 'user' && $r['target_id'] && empty($hideLink)): ?>
+ · <a href="<?= href('/admin/utilisateurs/' . (int) $r['target_id']) ?>" style="color:var(--blue-d)"><?= e(t('common.open')) ?></a>
+<?php endif;
