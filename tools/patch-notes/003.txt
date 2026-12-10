@@ -1,0 +1,17 @@
+PÉPITE · PATCH 003 · LOT 3 (espace développeur)
+
+1. Gestionnaire de fichiers cPanel › /home/footba36/pepite/ › Charger pepite-patch-003.zip
+2. Clic droit › Extraire dans /home/footba36/pepite/ (accepter le remplacement des fichiers)
+3. phpMyAdmin › votre base › Importer › 003_lot3_espace_dev.sql (une seule fois)
+4. Supprimez le ZIP.
+
+Prérequis : le patch 002 doit déjà être installé.
+
+À vérifier une fois :
+- le dossier public/uploads/ doit être accessible en écriture par PHP
+  (droits 755 par défaut sur cPanel : rien à faire en général) ;
+- la taille maximale d'un fichier envoyé dépend de votre hébergement
+  (cPanel › Sélectionner une version de PHP › Options : upload_max_filesize).
+  Pépite affiche cette limite dans le formulaire ; 5 Mo est un bon réglage.
+
+Votre config.php et vos données ne sont pas modifiés.

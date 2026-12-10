@@ -29,7 +29,7 @@ tools/           contrôle des traductions, fabrication des ZIP
 |---|---|---|
 | 1 | Socle, comptes, rôles, sécurité, trois langues, administration des utilisateurs, paramètres de paiement | Livré |
 | 2 | Accueil avec carrousel éditorial, catalogue et filtres, fiche projet, page studio, favoris, signalements, statistiques, sélections éditoriales | Livré (patch 002) |
-| 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts | À faire |
+| 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts, téléversements, statistiques, page studio | Livré (patch 003) |
 | 4 | Modération : file, examen, décisions, signalements, historique | À faire |
 | 5 | Boost et paiements CCP / BaridiMob, campagnes | À faire |
 | 6 | Administration complète, recette de bout en bout, livraison finale | À faire |
