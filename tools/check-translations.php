@@ -34,6 +34,16 @@ foreach (['report.reason.broken_link','report.reason.misleading','report.reason.
 foreach (['ar','fr','en','kab','es','de','it','tr','zh'] as $l) $dynamic[] = "plang.$l";
 foreach (['draft','pending','changes_requested','approved','rejected','suspended'] as $st) { $dynamic[] = "dev.status.$st"; $dynamic[] = "dev.next.text.$st"; }
 foreach (['dev.next.complete','dev.next.rework','dev.next.fix','dev.err.logo','dev.err.product_langs','dev.err.description','dev.err.translation_incomplete','dev.err.link.web','dev.err.link.android','dev.err.link.ios','dev.err.links','dev.err.pending_locked','dev.err.suspended','dev.flash.submitted','dev.flash.submitted_edit','dev.act.submit','dev.act.submit_edit','dev.form.mod_note.changes_requested','dev.form.mod_note.rejected','dev.img.logo','dev.img.cover','dev.img.shot','dev.upload.choose','dev.upload.replace','upload.too_big','upload.failed','upload.type','upload.too_large_px','upload.too_small','upload.logo_square','dev.stats.empty','dev.stats.not_live','menu.new_project','menu.studio','dev.field.website_url','dev.field.android_url','dev.field.ios_url','dev.field.links','dev.field.name','dev.field.category_id','dev.field.logo','dev.field.product_langs','dev.field.tagline','dev.field.description','audit.project.created','audit.project.submitted','audit.project.withdrawn','audit.project.deleted'] as $k) $dynamic[] = $k;
+foreach (['links','visuals','description','content','duplicate','other'] as $r) $dynamic[] = "mod.reason.$r";
+foreach (['approve','changes','reject'] as $d) { array_push($dynamic, "mod.done.$d", "mod.dec.$d", "mod.dec.{$d}_hint", "mod.hist.moderation.$d", "audit.moderation.$d"); }
+foreach (['approve','changes','reject','suspend','restore'] as $d) { array_push($dynamic, "mail.mod.$d.subject", "mail.mod.$d.body"); }
+foreach (['dismiss','correction','forward','resolve'] as $a) { array_push($dynamic, "mod.report.done.$a", "mod.rep.act.$a", "mod.hist.report.$a", "audit.report.$a"); }
+foreach (['open','forwarded','closed'] as $t) { array_push($dynamic, "mod.rep.tab.$t", "mod.rep.empty.$t"); }
+foreach (['dismissed','resolved','forwarded','open'] as $t) $dynamic[] = "mod.rep.status.$t";
+foreach (['visuals','texts','links','content'] as $c) $dynamic[] = "mod.check.$c";
+foreach (['name','sector','keywords','website_url','android_url','ios_url','original_lang','product_langs','category_id','is_free','color','logo','cover','shots','links'] as $f) $dynamic[] = "mod.diff.$f";
+foreach (['decision','note','reason','not_found','already'] as $e) $dynamic[] = "mod.err.$e";
+foreach (['mod.type.new','mod.type.edit','mod.link.format_ok','mod.link.format_ko','mod.preview.back','mod.rep.help','mod.rep.help_admin','mod.hist.sub_mine','mod.hist.sub_all','mod.hist.project.submitted','mod.hist.project.suspended','mod.hist.project.restored','audit.project.suspended','audit.project.restored'] as $k) $dynamic[] = $k;
 foreach ($dynamic as $k) if (!isset($langs['fr'][$k])) { echo "[dyn] clé inconnue : $k\n"; $fail++; }
 echo $fail ? "$fail problème(s)\n" : "Traductions complètes : " . count($langs['fr']) . " clés × 3 langues\n";
 exit($fail ? 1 : 0);

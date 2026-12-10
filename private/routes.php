@@ -65,6 +65,13 @@ return [
     ['GET',  '/dev/studio',             [DevController::class, 'studio'], ['developer']],
     ['POST', '/dev/studio',             [DevController::class, 'saveStudio'], ['developer']],
     ['GET',  '/moderation',             [ModerationController::class, 'home'], ['moderator', 'admin']],
+    ['GET',  '/moderation/suivante',    [ModerationController::class, 'next'], ['moderator', 'admin']],
+    ['GET',  '/moderation/fiches/(\d+)', [ModerationController::class, 'review'], ['moderator', 'admin']],
+    ['GET',  '/moderation/fiches/(\d+)/apercu', [ModerationController::class, 'preview'], ['moderator', 'admin']],
+    ['POST', '/moderation/fiches/(\d+)/decision', [ModerationController::class, 'decide'], ['moderator', 'admin']],
+    ['GET',  '/moderation/signalements', [ModerationController::class, 'reports'], ['moderator', 'admin']],
+    ['POST', '/moderation/signalements/(\d+)', [ModerationController::class, 'handleReport'], ['moderator', 'admin']],
+    ['GET',  '/moderation/historique',  [ModerationController::class, 'history'], ['moderator', 'admin']],
 
     // Administration
     ['GET',  '/admin',                  [AdminController::class, 'overview'], ['admin']],
@@ -76,6 +83,8 @@ return [
     ['GET',  '/admin/selections',       [AdminController::class, 'selections'], ['admin']],
     ['POST', '/admin/selections',       [AdminController::class, 'addSelection'], ['admin']],
     ['POST', '/admin/selections/(\d+)/(monter|descendre|retirer)', [AdminController::class, 'moveSelection'], ['admin']],
+    ['POST', '/admin/projets/(\d+)/suspendre', [AdminController::class, 'suspendProject'], ['admin']],
+    ['POST', '/admin/projets/(\d+)/restaurer', [AdminController::class, 'restoreProject'], ['admin']],
     ['GET',  '/admin/journal',          [AdminController::class, 'log'], ['admin']],
     ['GET',  '/admin/parametres',       [AdminController::class, 'settings'], ['admin']],
     ['POST', '/admin/parametres',       [AdminController::class, 'saveSettings'], ['admin']],

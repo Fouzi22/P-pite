@@ -11,3 +11,4 @@ mysql -uroot "$DB" -e "DELETE FROM throttle;"  # le lot 1 a volontairement bloqu
 mysql -uroot "$DB" < "${DEMO_SQL:-demo/private/sql/demo/demo-installer.sql}"
 echo "== Lot 2 =="; BASE=$BASE DB=$DB ADMIN_PW='phrase de passe sûre 2026' node tests/e2e-lot2.js ${SHOTS:+$SHOTS/lot2} | grep -E 'FAIL|passent|échec|Error'
 echo "== Lot 3 =="; BASE=$BASE DB=$DB PRIVATE=${PRIVATE:-$(pwd)/private} node tests/e2e-lot3.js ${SHOTS:+$SHOTS/lot3} | grep -E 'FAIL|passent|échec|Error'
+echo "== Lot 4 =="; BASE=$BASE DB=$DB MAIL_DIR=$MAIL node tests/e2e-lot4.js ${SHOTS:+$SHOTS/lot4} | grep -E 'FAIL|passent|échec|Error'

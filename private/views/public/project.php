@@ -16,7 +16,7 @@ $preview = !empty($preview);
 $outHref = static fn(string $pl) => $preview ? e((string) $p[Catalog::URL_COL[$pl]]) : out_url($p, $pl);
 ?>
 <?php if ($preview): ?>
-<div class="preview-bar"><div class="w"><?= icon('eye') ?><span><?= e(t('dev.preview.banner')) ?></span><a class="btn s sm" href="<?= href('/dev/projets/' . (int) $p['id'] . '/modifier') ?>"><?= e(t('dev.preview.back')) ?></a></div></div>
+<div class="preview-bar"><div class="w"><?= icon('eye') ?><span><?= e(t('dev.preview.banner')) ?></span><a class="btn s sm" href="<?= href($previewBack ?? '/dev/projets/' . (int) $p['id'] . '/modifier') ?>"><?= e(t(isset($previewBack) ? 'mod.preview.back' : 'dev.preview.back')) ?></a></div></div>
 <?php endif; ?>
 <div style="--c:<?= e($p['accent_color']) ?>">
 <section class="fh">

@@ -201,10 +201,15 @@ final class Projects
     }
 
     /** Validation (utilisée par la modération) : la version devient la version en ligne. */
-    public static function approve(int $projectId, int $revId, ?int $moderatorId, ?string $note = null): void
+    public static function approve(int $projectId, int $revId, ?int $moderatorId, ?string $note = null): bool
     {
-        Db::tx(function () use ($projectId, $revId, $moderatorId, $note) {
+        return Db::tx(function () use ($projectId, $revId, $moderatorId, $note) {
             $p = Db::one('SELECT * FROM projects WHERE id = ? FOR UPDATE', [$projectId]);
+            $status = Db::value('SELECT status FROM project_revisions WHERE id = ? AND project_id = ? FOR UPDATE', [$revId, $projectId]);
+            // Seule une version en attente, et qui est la version de travail du projet, peut être validée (pas de double décision).
+            if ($p === null || $status !== 'pending' || (int) $p['current_revision_id'] !== $revId) {
+                return false;
+            }
             $old = $p['live_revision_id'];
             if ($old && (int) $old !== $revId) {
                 Db::run("UPDATE project_revisions SET status = 'superseded' WHERE id = ?", [$old]);
@@ -218,6 +223,7 @@ final class Projects
             if ($old && (int) $old !== $revId) {
                 self::cleanupRevisionFiles((int) $old);
             }
+            return true;
         });
     }
 
@@ -274,13 +280,25 @@ final class Projects
     }
 
     /** Décisions de modération autres que la validation (le motif est montré au développeur). */
-    public static function requestChanges(int $revId, ?int $moderatorId, string $note): void
+    public static function requestChanges(int $revId, ?int $moderatorId, string $note): bool
     {
-        Db::run("UPDATE project_revisions SET status = 'changes_requested', decided_at = NOW(), decided_by = ?, decision_note = ? WHERE id = ? AND status = 'pending'", [$moderatorId, $note, $revId]);
+        return Db::run("UPDATE project_revisions SET status = 'changes_requested', decided_at = NOW(), decided_by = ?, decision_note = ? WHERE id = ? AND status = 'pending'", [$moderatorId, $note, $revId])->rowCount() === 1;
     }
 
-    public static function reject(int $revId, ?int $moderatorId, string $note): void
+    public static function reject(int $revId, ?int $moderatorId, string $note): bool
     {
-        Db::run("UPDATE project_revisions SET status = 'rejected', decided_at = NOW(), decided_by = ?, decision_note = ? WHERE id = ? AND status = 'pending'", [$moderatorId, $note, $revId]);
+        return Db::run("UPDATE project_revisions SET status = 'rejected', decided_at = NOW(), decided_by = ?, decision_note = ? WHERE id = ? AND status = 'pending'", [$moderatorId, $note, $revId])->rowCount() === 1;
+    }
+
+    /**
+     * Correction demandée sur une fiche en ligne (après un signalement) : la version en ligne reste visible,
+     * une copie de travail passe en « correction demandée » avec le message du modérateur.
+     */
+    public static function requestChangesOnLive(array $project, ?int $moderatorId, string $note): void
+    {
+        Db::tx(function () use ($project, $moderatorId, $note) {
+            $rid = self::workingRevision($project, (int) $project['owner_id']);
+            Db::run("UPDATE project_revisions SET status = 'changes_requested', decided_at = NOW(), decided_by = ?, decision_note = ?, submitted_at = NULL WHERE id = ?", [$moderatorId, $note, $rid]);
+        });
     }
 }

@@ -62,6 +62,10 @@ final class Db
     public static function tx(callable $fn): mixed
     {
         $pdo = self::pdo();
+        if ($pdo->inTransaction()) {
+            // Transaction déjà ouverte par l'appelant : on s'y joint.
+            return $fn();
+        }
         $pdo->beginTransaction();
         try {
             $result = $fn();

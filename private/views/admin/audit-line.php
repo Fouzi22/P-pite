@@ -12,6 +12,9 @@ $vars = [
 $key = 'audit.' . $r['action'];
 $text = t($key, $vars);
 echo e($text === $key ? $r['action'] : $text);
+if ($r['target_type'] === 'project' && !empty($d['name'])) {
+    echo ' · <b>' . e($d['name']) . '</b>';
+}
 if ($r['target_type'] === 'user' && $r['target_id'] && empty($hideLink)): ?>
  · <a href="<?= href('/admin/utilisateurs/' . (int) $r['target_id']) ?>" style="color:var(--blue-d)"><?= e(t('common.open')) ?></a>
 <?php endif;

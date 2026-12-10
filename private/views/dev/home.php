@@ -13,7 +13,7 @@ $fix = array_values(array_filter($rows, static fn($r) => $r['state']['key'] === 
   <h2 id="fix-t"><?= icon('alert') ?><span><?= e(tp('dev.home.fix_title', count($fix))) ?></span></h2>
   <?php foreach ($fix as $r): ?>
   <div class="fix-item">
-    <div><b><?= e($r['name']) ?></b><?php if ($r['decision_note']): ?><blockquote><?= nl2br(e($r['decision_note'])) ?></blockquote><?php endif; ?></div>
+    <div><b><?= e($r['name']) ?></b><?php if ($r['decision_note']): ?><blockquote dir="auto"><?= nl2br(e($r['decision_note'])) ?></blockquote><?php endif; ?></div>
     <a class="btn k sm" href="<?= href('/dev/projets/' . (int) $r['id'] . '/modifier') ?>"><?= e(t('dev.next.fix')) ?></a>
   </div>
   <?php endforeach; ?>
@@ -45,7 +45,7 @@ $fix = array_values(array_filter($rows, static fn($r) => $r['state']['key'] === 
           <?php if (!empty($r['state']['editing_live'])): ?><span class="st-badge live"><?= e(t('dev.status.live_kept')) ?></span><?php endif; ?>
         </div>
         <p class="dp-next"><?= e(t('dev.next.text.' . $k)) ?><?php if ($k === 'pending' && $r['submitted_at']): ?> · <?= e(t('dev.submitted_on', ['date' => I18n::date($r['submitted_at'], 'short')])) ?><?php endif; ?></p>
-        <?php if ($k === 'rejected' && $r['decision_note']): ?><blockquote><?= nl2br(e($r['decision_note'])) ?></blockquote><?php endif; ?>
+        <?php if ($k === 'rejected' && $r['decision_note']): ?><blockquote dir="auto"><?= nl2br(e($r['decision_note'])) ?></blockquote><?php endif; ?>
         <?php if ($r['live_revision_id']): ?><p class="dp-stats"><?= e(t('dev.home.stats30', ['v' => I18n::number((int) $r['v30']), 'f' => I18n::number((int) $r['f30']), 'c' => I18n::number((int) $r['c30'])])) ?></p><?php endif; ?>
       </div>
       <div class="dp-acts">

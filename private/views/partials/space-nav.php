@@ -18,8 +18,8 @@ $items = match ($role) {
     ],
     'moderator' => [
         ['queue', '/moderation', 'inbox'],
-        ['reports', null, 'flag'],
-        ['history', null, 'history'],
+        ['reports', '/moderation/signalements', 'flag'],
+        ['history', '/moderation/historique', 'history'],
         ['profile', '/compte/profil', 'user'],
     ],
     'admin' => [
@@ -28,7 +28,8 @@ $items = match ($role) {
         ['projects', null, 'folder'],
         ['categories', null, 'tags'],
         ['selections', '/admin/selections', 'star'],
-        ['reports', null, 'flag'],
+        ['reports', '/moderation/signalements', 'flag'],
+        ['history', '/moderation/historique', 'history'],
         ['offers', null, 'rocket'],
         ['orders', null, 'card'],
         ['campaigns', null, 'megaphone'],

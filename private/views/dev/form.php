@@ -36,7 +36,7 @@ $fa = static fn(string $f) => field_attrs($errors, $f);
 <div class="flash info" style="margin-bottom:16px"><?= icon('info') ?><span><?= e(t('dev.form.live_kept')) ?></span></div>
 <?php endif; ?>
 <?php if (in_array($k, ['changes_requested', 'rejected'], true) && !empty($rev['decision_note'])): ?>
-<div class="mod-note <?= e($k) ?>"><b><?= e(t('dev.form.mod_note.' . $k)) ?></b><blockquote><?= nl2br(e($rev['decision_note'])) ?></blockquote></div>
+<div class="mod-note <?= e($k) ?>"><b><?= e(t('dev.form.mod_note.' . $k)) ?></b><blockquote dir="auto"><?= nl2br(e($rev['decision_note'])) ?></blockquote></div>
 <?php endif; ?>
 <?php if ($k === 'pending'): ?>
 <div class="flash info" style="margin-bottom:16px"><?= icon('info') ?><span><?= e(t('dev.form.pending')) ?></span>

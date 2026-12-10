@@ -298,4 +298,41 @@ final class AdminController extends Controller
         });
         redirect_to('/admin/selections');
     }
+
+    /* ---------- Suspension d'un projet (réservée à l'administrateur) ---------- */
+
+    public function suspendProject(string $id): void
+    {
+        $this->requireRole('admin');
+        $p = Db::one('SELECT p.*, r.name FROM projects p JOIN project_revisions r ON r.id = COALESCE(p.live_revision_id, p.current_revision_id) WHERE p.id = ?', [(int) $id]);
+        if ($p === null) {
+            throw new HttpException(404);
+        }
+        $reason = trim(mb_substr((string) ($_POST['reason'] ?? ''), 0, 255));
+        $back = preg_match('#^/moderation/[a-z0-9/?=&_-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
+        if (mb_strlen($reason) < 5) {
+            flash('error', t('mod.err.note'));
+            redirect_to($back);
+        }
+        Db::run('UPDATE projects SET is_suspended = 1, suspended_reason = ? WHERE id = ?', [$reason, $p['id']]);
+        Audit::log('project.suspended', 'project', (int) $p['id'], ['name' => $p['name'], 'reason' => $reason]);
+        \Pepite\Moderation::notify((int) $p['id'], 'suspend', $reason);
+        flash('success', t('admin.project.suspended', ['name' => $p['name']]));
+        redirect_to($back);
+    }
+
+    public function restoreProject(string $id): void
+    {
+        $this->requireRole('admin');
+        $p = Db::one('SELECT p.*, r.name FROM projects p JOIN project_revisions r ON r.id = COALESCE(p.live_revision_id, p.current_revision_id) WHERE p.id = ?', [(int) $id]);
+        if ($p === null) {
+            throw new HttpException(404);
+        }
+        $back = preg_match('#^/moderation/[a-z0-9/?=&_-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
+        Db::run('UPDATE projects SET is_suspended = 0, suspended_reason = NULL WHERE id = ?', [$p['id']]);
+        Audit::log('project.restored', 'project', (int) $p['id'], ['name' => $p['name']]);
+        \Pepite\Moderation::notify((int) $p['id'], 'restore', '');
+        flash('success', t('admin.project.restored', ['name' => $p['name']]));
+        redirect_to($back);
+    }
 }
