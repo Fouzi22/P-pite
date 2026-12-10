@@ -6,10 +6,12 @@ $max = max(1, max($stats['byRole']));
 ?>
 <div class="sm-head"><div><h1><?= e(t('admin.overview')) ?></h1><p><?= e(I18n::date(date('Y-m-d'), 'long')) ?></p></div></div>
 
-<section class="find off" aria-labelledby="find-t">
-  <label id="find-t" for="fq"><?= e(t('admin.find.title')) ?></label>
-  <div class="row"><div class="srch"><?= icon('search') ?><input id="fq" type="search" disabled placeholder="<?= e(t('admin.find.placeholder')) ?>"></div></div>
-  <small><?= e(t('admin.find.soon')) ?></small>
+<section class="find" aria-labelledby="find-t">
+  <form method="get" action="<?= href('/admin/boost/commandes') ?>">
+    <label id="find-t" for="fq"><?= e(t('admin.find.title')) ?></label>
+    <div class="row"><div class="srch"><?= icon('search') ?><input id="fq" name="q" type="search" dir="ltr" autocomplete="off" placeholder="<?= e(t('admin.find.placeholder')) ?>"></div><button class="btn k" type="submit"><?= e(t('search.submit')) ?></button></div>
+    <small><?= e(t('admin.find.hint')) ?></small>
+  </form>
 </section>
 
 <?php if (!$paymentReady): ?>
@@ -17,10 +19,16 @@ $max = max(1, max($stats['byRole']));
 <?php endif; ?>
 
 <div class="kpis">
-  <a class="kpi" href="<?= href('/catalogue') ?>"><span><?= e(t('admin.kpi.live')) ?></span><b><?= e(I18n::number($catalog['live'])) ?></b><small><?= e(t('admin.kpi.live_s')) ?></small></a>
   <a class="kpi<?= $catalog['pending'] ? ' hot' : '' ?>" href="<?= href('/moderation') ?>"><span><?= e(t('admin.kpi.pending')) ?></span><b><?= e(I18n::number($catalog['pending'])) ?></b><small><?= e($catalog['oldest'] ? t('admin.kpi.pending_since', ['date' => I18n::date($catalog['oldest'], 'short')]) : t('admin.kpi.pending_none')) ?></small></a>
-  <a class="kpi<?= $catalog['reports'] ? ' hot' : '' ?>" href="<?= href('/moderation') ?>"><span><?= e(t('admin.kpi.reports')) ?></span><b><?= e(I18n::number($catalog['reports'])) ?></b><small><?= e(t('admin.kpi.reports_s')) ?></small></a>
-  <a class="kpi" href="<?= href('/admin/utilisateurs', ['status' => 'active']) ?>"><span><?= e(t('admin.kpi.active')) ?></span><b><?= e(I18n::number($active)) ?></b><small><?= e(t('admin.kpi.new_week', ['n' => $stats['newWeek']])) ?></small></a>
+  <a class="kpi<?= $boost['to_check'] ? ' hot' : '' ?>" href="<?= href('/admin/boost/commandes') ?>"><span><?= e(t('admin.kpi.transfers')) ?></span><b><?= e(I18n::number($boost['to_check'])) ?></b><small><?= e(t('admin.kpi.transfers_s', ['n' => $boost['receipts']])) ?></small></a>
+  <a class="kpi" href="<?= href('/admin/boost/campagnes') ?>"><span><?= e(t('admin.kpi.campaigns')) ?></span><b><?= e(I18n::number($boost['active'])) ?></b><small><?= e(t('admin.kpi.campaigns_s', ['n' => $boost['ending']])) ?></small></a>
+  <a class="kpi" href="<?= href('/admin/boost/commandes', ['statut' => 'paid']) ?>"><span><?= e(t('admin.kpi.month')) ?></span><b class="nw"><?= e(I18n::number($boost['month_amount'])) ?> <small class="cur"><?= e(t('boost.da')) ?></small></b><small><?= e(tp('boost.n.paid', $boost['month_count'])) ?></small></a>
+</div>
+<div class="kpis kpis-2">
+  <a class="kpi" href="<?= href('/catalogue') ?>"><span><?= e(t('admin.kpi.live')) ?></span><b><?= e(I18n::number($catalog['live'])) ?></b></a>
+  <a class="kpi<?= $catalog['reports'] ? ' hot' : '' ?>" href="<?= href('/moderation/signalements') ?>"><span><?= e(t('admin.kpi.reports')) ?></span><b><?= e(I18n::number($catalog['reports'])) ?></b></a>
+  <a class="kpi" href="<?= href('/admin/utilisateurs', ['status' => 'active']) ?>"><span><?= e(t('admin.kpi.active')) ?></span><b><?= e(I18n::number($active)) ?></b></a>
+  <a class="kpi" href="<?= href('/admin/utilisateurs') ?>"><span><?= e(t('admin.kpi.new')) ?></span><b><?= e(I18n::number($stats['newWeek'])) ?></b></a>
 </div>
 
 <section class="panel" style="margin-bottom:18px">

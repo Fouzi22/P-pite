@@ -44,7 +44,7 @@ final class AdminController extends Controller
         $top = Stats::top(30, 5);
         $names = array_column(Catalog::byIds(array_column($top, 'project_id')), null, 'id');
         $top = array_values(array_filter(array_map(static fn($t) => isset($names[$t['project_id']]) ? $t + ['p' => $names[$t['project_id']]] : null, $top)));
-        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady, 'catalog' => $catalog, 'top' => $top], t('admin.overview'), 'overview');
+        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady, 'catalog' => $catalog, 'top' => $top, 'boost' => \Pepite\Boost::adminStats()], t('admin.overview'), 'overview');
     }
 
     public function users(): void

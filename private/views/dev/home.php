@@ -65,4 +65,21 @@ $fix = array_values(array_filter($rows, static fn($r) => $r['state']['key'] === 
     <?php endforeach; ?>
   </ul>
 </section>
+<?php if ($campaigns): ?>
+<section class="panel" style="margin-top:18px">
+  <div class="ph"><h2><?= e(t('dev.home.campaigns')) ?></h2><a href="<?= href('/dev/commandes') ?>"><?= e(t('menu.orders')) ?></a></div>
+  <?php foreach ($campaigns as $c):
+      $live = $c['status'] === 'paid' && !$c['cancelled_at'] && strtotime($c['ends_at']) > time(); ?>
+  <a class="camp" href="<?= href('/dev/commandes/' . $c['reference']) ?>" style="text-decoration:none;color:inherit">
+    <?= project_logo($c, 34) ?>
+    <div><b><?= e($c['name']) ?></b><small><?= e(Pepite\Boost::offerName($c)) ?> · <?= e(t('boost.place.' . $c['placement'])) ?></small></div>
+    <?php if ($c['status'] === 'awaiting_payment'): ?>
+      <span class="left soon"><?= e(t('dev.home.to_pay', ['date' => I18n::date($c['expires_at'], 'short')])) ?></span>
+    <?php else: ?>
+      <span class="left<?= $live ? '' : ' done' ?>"><?= e(t($live ? 'boost.camp.until' : 'boost.camp.ended_on', ['date' => I18n::date($c['cancelled_at'] ?: $c['ends_at'], 'short')])) ?></span>
+    <?php endif; ?>
+  </a>
+  <?php endforeach; ?>
+</section>
+<?php endif; ?>
 <?php endif; ?>

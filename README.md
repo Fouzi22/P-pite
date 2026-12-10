@@ -31,7 +31,7 @@ tools/           contrôle des traductions, fabrication des ZIP
 | 2 | Accueil avec carrousel éditorial, catalogue et filtres, fiche projet, page studio, favoris, signalements, statistiques, sélections éditoriales | Livré (patch 002) |
 | 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts, téléversements, statistiques, page studio | Livré (patch 003) |
 | 4 | Modération : file, examen avec comparaison, décisions notifiées, signalements, historique, suspension de projet | Livré (patch 004) |
-| 5 | Boost et paiements CCP / BaridiMob, campagnes | À faire |
+| 5 | Boost : offres, commandes à référence unique, paiement CCP / BaridiMob avec reçu par e-mail, vérification des virements, campagnes sponsorisées à expiration automatique | Livré (patch 005) |
 | 6 | Administration complète, recette de bout en bout, livraison finale | À faire |
 
 ## Commandes utiles (développement)

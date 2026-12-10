@@ -7,6 +7,7 @@ use Pepite\App;
 use Pepite\Audit;
 use Pepite\Auth;
 use Pepite\Catalog;
+use Pepite\Boost;
 use Pepite\Db;
 use Pepite\HttpException;
 use Pepite\I18n;
@@ -55,7 +56,18 @@ final class DevController extends Controller
         // Les corrections demandées passent toujours en premier.
         usort($rows, static fn($a, $b) => (int) ($b['state']['key'] === 'changes_requested') <=> (int) ($a['state']['key'] === 'changes_requested'));
         $studio = Db::one('SELECT slug FROM studio_profiles WHERE user_id = ?', [$u['id']]);
-        $this->space('dev/home', ['rows' => $rows, 'studio' => $studio], t('space.dev.dashboard'), 'dashboard');
+        // Campagnes Boost en cours ou terminées depuis moins de 30 jours, et commandes à payer.
+        Boost::sweep();
+        $campaigns = Db::all(
+            "SELECT o.reference, o.status, o.placement, o.offer_name_fr, o.offer_name_ar, o.offer_name_en, o.price_da, o.expires_at,
+                    c.starts_at, c.ends_at, c.cancelled_at, r.name, r.logo_path, p.accent_color
+             FROM boost_orders o JOIN projects p ON p.id = o.project_id JOIN project_revisions r ON r.id = COALESCE(p.live_revision_id, p.current_revision_id)
+             LEFT JOIN campaigns c ON c.order_id = o.id
+             WHERE o.developer_id = ? AND (o.status = 'awaiting_payment' OR (o.status = 'paid' AND COALESCE(c.cancelled_at, c.ends_at) > NOW() - INTERVAL 30 DAY))
+             ORDER BY o.status = 'awaiting_payment' DESC, c.ends_at DESC LIMIT 6",
+            [$u['id']]
+        );
+        $this->space('dev/home', ['rows' => $rows, 'studio' => $studio, 'campaigns' => $campaigns], t('space.dev.dashboard'), 'dashboard');
     }
 
     public function newForm(): void

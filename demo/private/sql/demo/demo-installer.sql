@@ -6,10 +6,12 @@ SET NAMES utf8mb4;
 
 -- Les fiches, versions, textes, images, favoris, signalements, statistiques et sélections
 -- des projets de démonstration sont supprimés en cascade.
+DELETE c FROM campaigns c JOIN projects p ON p.id = c.project_id WHERE p.is_demo = 1;
+DELETE o FROM boost_orders o JOIN projects p ON p.id = o.project_id WHERE p.is_demo = 1;
 DELETE FROM projects WHERE is_demo = 1;
 DELETE u FROM users u JOIN studio_profiles sp ON sp.user_id = u.id WHERE sp.is_demo = 1;
 
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+studio-nakhla@pepite.invalid', '!demo-f0e99d55b1fa7c3f', 'Studio Nakhla', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+studio-nakhla@pepite.invalid', '!demo-3d582afe73e992bf', 'Studio Nakhla', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_studio_nakhla = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_studio_nakhla, 'studio-nakhla', 'Petit studio d\'Alger qui conçoit des applications de mobilité pour les trajets entre villes.', 'fr', 1);
 
@@ -68,7 +70,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 22 DAY, 160, 5, 10, 24, 9),
   (@p, CURDATE() - INTERVAL 23 DAY, 110, 1, 7, 17, 12),
   (@p, CURDATE() - INTERVAL 24 DAY, 167, 3, 10, 26, 18);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+warraq-studio@pepite.invalid', '!demo-bc6b0dbc585e5bb4', 'Warraq Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+warraq-studio@pepite.invalid', '!demo-6f9a1ac765be4106', 'Warraq Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_warraq_studio = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_warraq_studio, 'warraq-studio', 'استوديو صغير يصنع تطبيقات للقراءة باللغة العربية.', 'ar', 1);
 
@@ -103,7 +105,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 1 DAY, 144, 5, 0, 10, 16),
   (@p, CURDATE() - INTERVAL 2 DAY, 122, 3, 0, 21, 10),
   (@p, CURDATE() - INTERVAL 3 DAY, 133, 3, 0, 20, 9);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+raqm-studio@pepite.invalid', '!demo-9e84cb67749abf47', 'Raqm Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+raqm-studio@pepite.invalid', '!demo-824f934368f68d22', 'Raqm Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_raqm_studio = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_raqm_studio, 'raqm-studio', 'Studio indépendant spécialisé dans les outils de finances personnelles.', 'fr', 1);
 
@@ -140,7 +142,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 3 DAY, 64, 1, 2, 5, 0),
   (@p, CURDATE() - INTERVAL 4 DAY, 80, 3, 5, 14, 0),
   (@p, CURDATE() - INTERVAL 5 DAY, 62, 2, 3, 7, 0);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+hikma-labs@pepite.invalid', '!demo-3233d945ba3b9292', 'Hikma Labs', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+hikma-labs@pepite.invalid', '!demo-aa062b5b671dd8cb', 'Hikma Labs', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_hikma_labs = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_hikma_labs, 'hikma-labs', 'Équipe de développeurs et de médecins qui simplifie la prise de rendez-vous.', 'fr', 1);
 
@@ -184,7 +186,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 17 DAY, 121, 3, 4, 19, 9),
   (@p, CURDATE() - INTERVAL 18 DAY, 149, 0, 9, 17, 7),
   (@p, CURDATE() - INTERVAL 19 DAY, 110, 0, 7, 18, 5);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+alif-studio@pepite.invalid', '!demo-d91e95f7849396b6', 'Alif Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+alif-studio@pepite.invalid', '!demo-bbba8bebd7bd94ad', 'Alif Studio', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_alif_studio = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_alif_studio, 'alif-studio', 'Applications d\'apprentissage des langues pensées pour l\'Algérie.', 'fr', 1);
 
@@ -217,7 +219,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 6 DAY, 91, 3, 0, 9, 10),
   (@p, CURDATE() - INTERVAL 7 DAY, 66, 2, 0, 5, 4),
   (@p, CURDATE() - INTERVAL 8 DAY, 83, 1, 0, 7, 6);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+terroirs-numeriques@pepite.invalid', '!demo-0875ce00a4c837a3', 'Terroirs Numériques', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+terroirs-numeriques@pepite.invalid', '!demo-11c351ca1f157058', 'Terroirs Numériques', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_terroirs_numeriques = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_terroirs_numeriques, 'terroirs-numeriques', 'Boutique en ligne au service des petits producteurs.', 'fr', 1);
 
@@ -255,7 +257,7 @@ INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, 
   (@p, CURDATE() - INTERVAL 12 DAY, 30, 0, 1, 0, 0),
   (@p, CURDATE() - INTERVAL 13 DAY, 46, 1, 3, 0, 0),
   (@p, CURDATE() - INTERVAL 14 DAY, 40, 2, 2, 0, 0);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+tassili-apps@pepite.invalid', '!demo-b5b88b2248742d31', 'Tassili Apps', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+tassili-apps@pepite.invalid', '!demo-08baf3947852e9c6', 'Tassili Apps', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_tassili_apps = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_tassili_apps, 'tassili-apps', 'Applications de plein air et de randonnée.', 'fr', 1);
 
@@ -273,7 +275,7 @@ Elevation gain and estimated time
 Water points marked');
 INSERT INTO project_stats_daily (project_id, day, views, favorites, clicks_web, clicks_android, clicks_ios) VALUES
   (@p, CURDATE() - INTERVAL 0 DAY, 11, 0, 0, 1, 0);
-INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+bureau-numerique@pepite.invalid', '!demo-c8aea24f29bd1dbf', 'Bureau Numérique', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
+INSERT INTO users (email, password_hash, display_name, role, status, preferred_lang, created_at) VALUES ('demo+bureau-numerique@pepite.invalid', '!demo-e32ca724999f1ba4', 'Bureau Numérique', 'developer', 'active', 'fr', NOW() - INTERVAL 60 DAY);
 SET @u_bureau_numerique = LAST_INSERT_ID();
 INSERT INTO studio_profiles (user_id, slug, bio, bio_lang, is_demo) VALUES (@u_bureau_numerique, 'bureau-numerique', 'Logiciels de gestion pour les petites entreprises.', 'fr', 1);
 

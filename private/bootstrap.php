@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const PEPITE_VERSION = '1.4.0-lot4';
+const PEPITE_VERSION = '1.5.0-lot5';
 define('PRIVATE_DIR', __DIR__);
 
 $configFile = PRIVATE_DIR . '/config.php';

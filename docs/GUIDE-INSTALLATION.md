@@ -94,6 +94,17 @@ Administration › **Paramètres** :
 
 L'encadré « Ce que verra le développeur » montre exactement ce qui sera affiché sur la page de paiement. Chaque commande garde une copie de ces coordonnées au moment de l'achat.
 
+Administration › **Offres Boost** : nom (FR / AR / EN), prix en DA, durée, emplacement (accueil, haut du catalogue, haut de catégorie) et nombre de places simultanées. Trois offres de départ sont créées ; modifiez-les librement, les commandes passées gardent leurs conditions.
+
+### Vérifier un virement
+
+1. Le développeur commande : il obtient une référence `PEP-XXXX-XXXX` et la page de paiement.
+2. Il vire le montant, puis envoie son reçu à l'e-mail de réception, avec la référence en objet.
+3. Administration › Vue d'ensemble › **Retrouver un virement** : collez la référence (de commande ou de virement).
+4. Cliquez « J'ai reçu le reçu » si besoin. **Vérifiez le crédit effectif sur le compte** : une commande « en attente » ne veut pas dire que l'argent est arrivé.
+5. Saisissez la référence du virement figurant sur le relevé, cochez la case de vérification, puis « Confirmer et activer la campagne ». Une même référence de virement ne peut valider qu'une seule commande.
+6. La campagne démarre aussitôt et s'arrête seule à la fin de la durée ; la fiche reste au catalogue. Sinon, « Refuser » avec un motif : le développeur le reçoit par e-mail.
+
 ## 10. Nommer un modérateur
 
 Le modérateur s'inscrit d'abord normalement (en client). Puis Administration › **Utilisateurs et rôles** › son compte › **Rôle** : Modérateur.
@@ -105,6 +116,7 @@ Le modérateur s'inscrit d'abord normalement (en client). Puis Administration �
 - [ ] `https://votre-domaine/private/config.php` n'est **pas** accessible (si votre domaine pointe bien sur `public/`, cette adresse renvoie une page introuvable).
 - [ ] Inscription d'un compte test, puis « Mot de passe oublié » : l'e-mail arrive (regardez aussi les indésirables).
 - [ ] Administration › Vue d'ensemble : plus d'alerte « coordonnées de paiement incomplètes ».
+- [ ] Un compte développeur avec un projet approuvé voit les offres dans « Booster un projet ».
 
 ## Mises à jour (patchs numérotés)
 

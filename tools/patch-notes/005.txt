@@ -1,0 +1,23 @@
+PÉPITE · PATCH 005 · LOT 5 (Boost et paiements CCP / BaridiMob)
+
+1. Gestionnaire de fichiers cPanel › /home/footba36/pepite/ › Charger pepite-patch-005.zip
+2. Clic droit › Extraire dans /home/footba36/pepite/ (accepter le remplacement des fichiers)
+3. Supprimez le ZIP.
+4. phpMyAdmin › votre base › Importer › private/sql/migrations/005_lot5_boost.sql
+   (fichier inclus dans ce patch ; vous pouvez aussi le télécharger depuis le gestionnaire
+   de fichiers). Il crée les tables boost_offers, boost_orders et campaigns, et trois offres
+   de départ. Sans risque s'il est importé deux fois.
+
+Prérequis : les patchs 002, 003 et 004 doivent déjà être installés.
+
+Après l'installation :
+- Administration › Paramètres : vérifiez le nom et le prénom du titulaire, le RIB CCP
+  (20 chiffres) et l'e-mail de réception des reçus. Tant qu'ils sont incomplets, les
+  développeurs ne peuvent pas commander de Boost.
+- Administration › Offres Boost : ajustez noms, prix, durées et places si besoin.
+
+Si vous avez installé le pack de démonstration, utilisez le nouveau demo-retirer.sql
+fourni avec le pack 1.5.0 pour le retirer (il supprime aussi les éventuelles commandes
+de test sur ces projets).
+
+Votre config.php et vos données ne sont pas modifiés.

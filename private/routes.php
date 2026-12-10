@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 use Pepite\Controllers\AccountController;
+use Pepite\Controllers\AdminBoostController;
 use Pepite\Controllers\AdminController;
+use Pepite\Controllers\BoostController;
 use Pepite\Controllers\AuthController;
 use Pepite\Controllers\DevController;
 use Pepite\Controllers\FavoriteController;
@@ -62,6 +64,12 @@ return [
     ['POST', '/dev/projets/(\d+)/supprimer', [DevController::class, 'delete'], ['developer']],
     ['GET',  '/dev/projets/(\d+)/statistiques', [DevController::class, 'stats'], ['developer']],
     ['GET',  '/dev/statistiques',       [DevController::class, 'statsAll'], ['developer']],
+    ['GET',  '/dev/boost',              [BoostController::class, 'choose'], ['developer']],
+    ['GET',  '/dev/boost/(\d+)/(\d+)',  [BoostController::class, 'recap'], ['developer']],
+    ['POST', '/dev/boost/(\d+)/(\d+)',  [BoostController::class, 'order'], ['developer']],
+    ['GET',  '/dev/commandes',          [BoostController::class, 'orders'], ['developer']],
+    ['GET',  '/dev/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})', [BoostController::class, 'show'], ['developer']],
+    ['POST', '/dev/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})/annuler', [BoostController::class, 'cancel'], ['developer']],
     ['GET',  '/dev/studio',             [DevController::class, 'studio'], ['developer']],
     ['POST', '/dev/studio',             [DevController::class, 'saveStudio'], ['developer']],
     ['GET',  '/moderation',             [ModerationController::class, 'home'], ['moderator', 'admin']],
@@ -85,6 +93,15 @@ return [
     ['POST', '/admin/selections/(\d+)/(monter|descendre|retirer)', [AdminController::class, 'moveSelection'], ['admin']],
     ['POST', '/admin/projets/(\d+)/suspendre', [AdminController::class, 'suspendProject'], ['admin']],
     ['POST', '/admin/projets/(\d+)/restaurer', [AdminController::class, 'restoreProject'], ['admin']],
+    ['GET',  '/admin/boost/offres',     [AdminBoostController::class, 'offers'], ['admin']],
+    ['POST', '/admin/boost/offres',     [AdminBoostController::class, 'saveOffer'], ['admin']],
+    ['GET',  '/admin/boost/commandes',  [AdminBoostController::class, 'orders'], ['admin']],
+    ['GET',  '/admin/boost/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})', [AdminBoostController::class, 'order'], ['admin']],
+    ['POST', '/admin/boost/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})/recu', [AdminBoostController::class, 'noteReceipt'], ['admin']],
+    ['POST', '/admin/boost/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})/confirmer', [AdminBoostController::class, 'confirm'], ['admin']],
+    ['POST', '/admin/boost/commandes/(PEP-[A-Z0-9]{4}-[A-Z0-9]{4})/refuser', [AdminBoostController::class, 'refuse'], ['admin']],
+    ['GET',  '/admin/boost/campagnes',  [AdminBoostController::class, 'campaigns'], ['admin']],
+    ['POST', '/admin/boost/campagnes/(\d+)/arreter', [AdminBoostController::class, 'stopCampaign'], ['admin']],
     ['GET',  '/admin/journal',          [AdminController::class, 'log'], ['admin']],
     ['GET',  '/admin/parametres',       [AdminController::class, 'settings'], ['admin']],
     ['POST', '/admin/parametres',       [AdminController::class, 'saveSettings'], ['admin']],

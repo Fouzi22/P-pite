@@ -96,6 +96,14 @@ $nActive = count($chips) - ($f['q'] !== '' ? 1 : 0);
       </div>
       <?php endif; ?>
 
+      <?php if ($sponsored): ?>
+      <section class="spon-strip" aria-label="<?= e(t('home.sponsored')) ?>">
+        <p class="spon-h"><span class="tag sp"><?= e(t('home.sponsored')) ?></span> <a href="<?= href('/sponsorise') ?>"><?= e(t('footer.sponsored')) ?></a></p>
+        <div class="grid g3 cat-grid">
+          <?php foreach ($sponsored as $p): ?><?= Pepite\View::partial('partials/card', ['p' => $p, 'favIds' => $favIds, 'spon' => true]) ?><?php endforeach; ?>
+        </div>
+      </section>
+      <?php endif; ?>
       <?php if ($items): ?>
       <div class="grid g3 cat-grid">
         <?php foreach ($items as $p): ?><?= Pepite\View::partial('partials/card', ['p' => $p, 'favIds' => $favIds]) ?><?php endforeach; ?>

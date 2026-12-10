@@ -31,6 +31,10 @@ $popular = array_filter(array_map('trim', explode('|', t('home.popular_terms')))
   </section>
   <?php endif; ?>
 
+  <?php if ($sponsored): ?>
+    <?= Pepite\View::partial('partials/sponsored-carousel', ['items' => $sponsored]) ?>
+  <?php endif; ?>
+
   <?php if ($latest): ?>
   <section class="sec" aria-labelledby="new-t">
     <div class="sh"><div><h2 id="new-t"><?= e(t('home.latest')) ?></h2><p><?= e(t('home.latest_sub')) ?></p></div><a href="<?= href('/catalogue', ['tri' => 'recent']) ?>"><?= e(t('common.see_all')) ?> <span class="fl">→</span></a></div>

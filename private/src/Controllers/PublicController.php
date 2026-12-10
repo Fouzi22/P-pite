@@ -31,6 +31,7 @@ final class PublicController extends Controller
         $this->view('public/home', [
             'categories' => $this->categories(),
             'editorial' => Catalog::editorial(),
+            'sponsored' => \Pepite\Boost::live('home', null, 8),
             'latest' => Catalog::latest(8),
             'favIds' => $this->favIds(),
         ], ['title' => t('home.meta_title'), 'active' => 'home']);
@@ -56,12 +57,15 @@ final class PublicController extends Controller
         $f = $this->filters();
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $res = Catalog::search($f, $page);
+        // Emplacements payants : tête de catégorie si une catégorie est choisie, sinon haut du catalogue (page 1).
+        $sponsored = $page === 1 ? \Pepite\Boost::live($f['cat'] !== '' ? 'category' : 'catalogue', $f['cat'] !== '' ? $f['cat'] : null, 3) : [];
         $this->view('public/catalogue', [
             'f' => $f,
             'page' => $page,
             'pages' => max(1, (int) ceil($res['total'] / Catalog::PER_PAGE)),
             'items' => $res['items'],
             'total' => $res['total'],
+            'sponsored' => $sponsored,
             'categories' => $this->categories(),
             'langs' => Catalog::availableLangs(),
             'favIds' => $this->favIds(),

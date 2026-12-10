@@ -180,3 +180,22 @@ function out_url(array $p, string $target): string
 {
     return href('/sortie/' . (int) $p['id'] . '/' . $target);
 }
+
+/** Montant en dinars algériens, insécable. */
+function da(int $amount): string
+{
+    return '<span class="nw">' . e(I18n::number($amount)) . ' ' . e(t('boost.da')) . '</span>';
+}
+
+/** Valeur à copier (référence, RIB, e-mail), toujours affichée de gauche à droite. */
+function copy_value(string $value, string $label, bool $mixed = false): string
+{
+    // $mixed : texte qui peut contenir de l'arabe (objet d'e-mail) — sens déterminé par son contenu.
+    return '<span class="cpv">' . ($mixed ? '<bdi dir="auto" class="ref wrap">' . e($value) . '</bdi>' : ltr($value, 'ref wrap')) . '<button type="button" class="copy" data-copy="' . e($value) . '" aria-label="' . e(t('boost.copy', ['what' => $label])) . '">' . icon('copy') . '<span class="ok">' . e(t('boost.copied')) . '</span></button></span>';
+}
+
+function order_status(string $status): string
+{
+    $cls = ['awaiting_payment' => 'pending', 'paid' => 'approved', 'refused' => 'rejected', 'cancelled' => 'draft', 'expired' => 'draft'][$status] ?? 'draft';
+    return '<span class="st-badge ' . $cls . '">' . e(t('boost.status.' . $status)) . '</span>';
+}
