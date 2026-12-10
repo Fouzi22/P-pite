@@ -17,6 +17,16 @@ if (!is_file($configFile)) {
 }
 $config = require $configFile;
 
+// Après un patch : vide le cache PHP (OPcache) une fois, pour que tous les fichiers mis à jour
+// soient pris en compte immédiatement, même si l'hébergeur revalide rarement les fichiers.
+$versionFile = PRIVATE_DIR . '/storage/cache/version.txt';
+if (@file_get_contents($versionFile) !== PEPITE_VERSION) {
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    @file_put_contents($versionFile, PEPITE_VERSION);
+}
+
 date_default_timezone_set($config['timezone'] ?? 'Africa/Algiers');
 mb_internal_encoding('UTF-8');
 error_reporting(E_ALL);
