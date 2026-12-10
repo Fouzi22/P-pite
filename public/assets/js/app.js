@@ -1,8 +1,9 @@
 /* Pépite : comportements de l'interface (le site reste utilisable sans JavaScript). */
 (() => {
   'use strict';
+  document.documentElement.classList.add('js');
 
-  const dds = () => document.querySelectorAll('details.dd, details.mnav');
+  const dds = () => document.querySelectorAll('details.dd, details.mnav, details.rep');
 
   // Un seul menu ouvert à la fois ; clic à l'extérieur ou Échap pour fermer.
   document.addEventListener('toggle', (e) => {
@@ -11,7 +12,7 @@
     dds().forEach((o) => { if (o !== d) o.open = false; });
     const first = d.querySelector('.pop-s input, .menu a, .mnav-panel [data-close-details]');
     if (first && d.matches('.dd, .mnav')) setTimeout(() => first.focus({ preventScroll: true }), 0);
-    document.documentElement.classList.toggle('no-scroll', d.classList.contains('mnav'));
+    if (d.matches('.dd, .mnav, .rep')) document.documentElement.classList.toggle('no-scroll', d.classList.contains('mnav'));
   }, true);
 
   document.addEventListener('click', (e) => {
@@ -85,6 +86,8 @@
         pz.setAttribute('aria-label', st.playing ? lbl.pause : lbl.play);
         pz.classList.toggle('is-paused', !st.playing);
       }
+      const rm = root.querySelector('.rm');
+      if (rm) rm.hidden = !(reduce.matches && !st.playing);
       const pg = root.querySelector('.prog i');
       if (pg) {
         const w = Math.min(100, tr.clientWidth / tr.scrollWidth * 100);
@@ -132,4 +135,62 @@
     }, 3000);
     upd();
   });
+
+  // Filtres du catalogue : panneau ouvert sur ordinateur, fermé (feuille du bas) sur mobile ;
+  // sur ordinateur, chaque changement applique immédiatement les filtres.
+  const mobile = window.matchMedia('(max-width: 760px)');
+  document.querySelectorAll('[data-fsheet]').forEach((d) => {
+    const sync = () => { d.open = !mobile.matches; };
+    sync();
+    mobile.addEventListener('change', sync);
+    d.addEventListener('toggle', () => {
+      document.documentElement.classList.toggle('no-scroll', d.open && mobile.matches);
+    });
+    const form = d.querySelector('[data-autosubmit]');
+    if (form) {
+      form.addEventListener('change', (e) => {
+        if (!mobile.matches && e.target.name !== 'q') form.requestSubmit();
+      });
+    }
+  });
+
+  // Favori sans rechargement (le formulaire fonctionne aussi sans JavaScript).
+  document.addEventListener('submit', async (e) => {
+    const f = e.target;
+    if (!f.matches('[data-fav]')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const btn = f.querySelector('button');
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
+      if (!r.ok) throw new Error(String(r.status));
+      const data = await r.json();
+      document.querySelectorAll('form[data-fav][action="' + f.getAttribute('action') + '"] button').forEach((b) => {
+        b.classList.toggle('on', data.fav);
+        b.setAttribute('aria-pressed', String(data.fav));
+        const lbl = b.querySelector('span');
+        if (lbl) lbl.textContent = data.label;
+      });
+    } catch (_) {
+      f.submit();
+    }
+    if (btn) btn.disabled = false;
+  }, true);
+
+  // Galerie de captures : boutons précédent / suivant (sens inversé en arabe).
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-gal]');
+    if (!b) return;
+    const g = document.getElementById('gal');
+    if (!g || !g.firstElementChild) return;
+    const step = g.firstElementChild.getBoundingClientRect().width + 18;
+    g.scrollBy({ left: step * Number(b.dataset.gal) * (document.dir === 'rtl' ? -1 : 1), behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+
+  // Barre de téléchargement mobile : visible quand les grands boutons ne le sont plus.
+  const outs = document.querySelector('[data-outs]');
+  if (outs) {
+    const app = document.querySelector('.app');
+    new IntersectionObserver((es) => { app.classList.toggle('outs-vis', es[0].isIntersecting); }).observe(outs);
+  }
 })();

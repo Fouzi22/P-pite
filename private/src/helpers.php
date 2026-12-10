@@ -131,3 +131,52 @@ function nav_categories(): array
     }
     return $cache[$lang];
 }
+
+/** URL publique d'un fichier téléversé (public/uploads/...). */
+function upload_url(?string $path): string
+{
+    return $path ? e(App::basePath() . '/uploads/' . ltrim($path, '/')) : '';
+}
+
+/** lang/dir sur un texte affiché dans une autre langue que l'interface (description originale). */
+function lang_attr(string $lang): string
+{
+    if ($lang === I18n::lang() || $lang === '') {
+        return '';
+    }
+    return ' lang="' . e($lang) . '" dir="' . ($lang === 'ar' ? 'rtl' : 'ltr') . '"';
+}
+
+function project_logo(array $p, int $size = 44): string
+{
+    $style = '--c:' . e($p['accent_color'] ?? '#405BD5') . ';--s:' . $size . 'px';
+    if (!empty($p['logo_path'])) {
+        return '<span class="lg has-img" style="' . $style . '"><img src="' . upload_url($p['logo_path']) . '" alt="" width="' . $size . '" height="' . $size . '" loading="lazy" decoding="async"></span>';
+    }
+    return '<span class="lg" style="' . $style . '" aria-hidden="true">' . e(mb_strtoupper(mb_substr((string) $p['name'], 0, 1))) . '</span>';
+}
+
+function platform_label(string $pl): string
+{
+    return $pl === 'web' ? t('platform.web') : ($pl === 'android' ? 'Android' : 'iOS');
+}
+
+function platform_chips(array $p): string
+{
+    $out = '';
+    foreach ($p['platforms'] as $pl) {
+        $out .= '<span class="pl">' . icon($pl) . e(platform_label($pl)) . '</span>';
+    }
+    return $out . '<span class="pl ' . ($p['is_free'] ? 'free' : 'paid') . '">' . e(t($p['is_free'] ? 'price.free' : 'price.paid')) . '</span>';
+}
+
+function product_lang_label(string $code): string
+{
+    return t('plang.' . $code);
+}
+
+/** Lien de sortie compté vers le site ou la boutique officielle. */
+function out_url(array $p, string $target): string
+{
+    return href('/sortie/' . (int) $p['id'] . '/' . $target);
+}

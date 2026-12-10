@@ -18,6 +18,9 @@ $popular = array_filter(array_map('trim', explode('|', t('home.popular_terms')))
     </div>
   </section>
 
+  <?php if ($editorial): ?>
+    <?= Pepite\View::partial('partials/editorial-carousel', ['items' => $editorial]) ?>
+  <?php elseif (!$latest): ?>
   <section class="soon-panel" aria-labelledby="soon-t">
     <?= logo_mark() ?>
     <div>
@@ -26,12 +29,22 @@ $popular = array_filter(array_map('trim', explode('|', t('home.popular_terms')))
       <a class="btn p" href="<?= href('/inscription', ['role' => 'developer']) ?>"><?= e(t('home.opening.cta')) ?></a>
     </div>
   </section>
+  <?php endif; ?>
+
+  <?php if ($latest): ?>
+  <section class="sec" aria-labelledby="new-t">
+    <div class="sh"><div><h2 id="new-t"><?= e(t('home.latest')) ?></h2><p><?= e(t('home.latest_sub')) ?></p></div><a href="<?= href('/catalogue', ['tri' => 'recent']) ?>"><?= e(t('common.see_all')) ?> <span class="fl">→</span></a></div>
+    <div class="grid">
+      <?php foreach ($latest as $p): ?><?= Pepite\View::partial('partials/card', ['p' => $p, 'favIds' => $favIds]) ?><?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
 
   <section class="sec" aria-labelledby="cats-t">
     <div class="sh"><h2 id="cats-t"><?= e(t('home.categories')) ?></h2><a href="<?= href('/catalogue') ?>"><?= e(t('common.see_all')) ?> <span class="fl">→</span></a></div>
     <div class="cats">
       <?php foreach ($categories as $c): ?>
-      <a class="cat" href="<?= href('/catalogue', ['cat' => $c['slug']]) ?>"><i><?= icon($c['icon']) ?></i><span><b><?= e($c['name']) ?></b><small><?= e(tp('n.projects', 0)) ?></small></span></a>
+      <a class="cat" href="<?= href('/catalogue', ['cat' => $c['slug']]) ?>"><i><?= icon($c['icon']) ?></i><span><b><?= e($c['name']) ?></b><small><?= e(tp('n.projects', $c['count'])) ?></small></span></a>
       <?php endforeach; ?>
     </div>
   </section>

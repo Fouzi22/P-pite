@@ -12,12 +12,6 @@ use Pepite\Validator;
 
 final class AccountController extends Controller
 {
-    public function home(): void
-    {
-        $this->requireRole('client');
-        $this->space('account/home', [], t('space.client.favorites'), 'favorites');
-    }
-
     public function profile(): void
     {
         $u = Db::one('SELECT id, email, display_name, role, preferred_lang, created_at FROM users WHERE id = ?', [Auth::id()]);

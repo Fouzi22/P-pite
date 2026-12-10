@@ -28,7 +28,21 @@ def add(z, rel, arcname=None):
     with open(os.path.join(ROOT, rel), 'rb') as f:
         z.writestr(info, f.read())
 
+def build_sql():
+    """private/sql/pepite.sql = toutes les migrations, dans l'ordre (installation neuve)."""
+    mdir = os.path.join(ROOT, 'private/sql/migrations')
+    parts = ['-- Pépite : structure complète de la base (générée par tools/build.py, ne pas modifier à la main).\n'
+             '-- Installation neuve : importez ce seul fichier dans phpMyAdmin.\n'
+             '-- Mise à jour : importez seulement les nouveaux fichiers de private/sql/migrations/.\n']
+    for n in sorted(os.listdir(mdir)):
+        if n.endswith('.sql'):
+            with open(os.path.join(mdir, n), encoding='utf-8') as f:
+                parts.append('\n-- ===== ' + n + ' =====\n' + f.read())
+    with open(os.path.join(ROOT, 'private/sql/pepite.sql'), 'w', encoding='utf-8') as f:
+        f.write(''.join(parts))
+
 def full(name):
+    build_sql()
     os.makedirs(DIST, exist_ok=True)
     out = os.path.join(DIST, name + '.zip')
     files = []
@@ -47,8 +61,9 @@ def full(name):
     print(out, len(files), 'fichiers')
 
 def patch(num, ref):
+    build_sql()
     os.makedirs(DIST, exist_ok=True)
-    diff = subprocess.run(['git', 'diff', '--name-status', '--no-renames', ref, '--', 'public', 'private'],
+    diff = subprocess.run(['git', 'diff', '--name-status', '--no-renames', ref, 'HEAD', '--', 'public', 'private'],
                           cwd=ROOT, check=True, capture_output=True, text=True).stdout.splitlines()
     added, deleted = [], []
     for line in diff:

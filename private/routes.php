@@ -5,6 +5,7 @@ use Pepite\Controllers\AccountController;
 use Pepite\Controllers\AdminController;
 use Pepite\Controllers\AuthController;
 use Pepite\Controllers\DevController;
+use Pepite\Controllers\FavoriteController;
 use Pepite\Controllers\InstallController;
 use Pepite\Controllers\ModerationController;
 use Pepite\Controllers\PublicController;
@@ -18,6 +19,11 @@ return [
     // Public
     ['GET',  '/',                       [PublicController::class, 'home'], null],
     ['GET',  '/catalogue',              [PublicController::class, 'catalogue'], null],
+    ['GET',  '/categorie/([a-z0-9-]{1,60})', [PublicController::class, 'category'], null],
+    ['GET',  '/projet/([a-z0-9-]{1,90})',    [PublicController::class, 'project'], null],
+    ['POST', '/projet/([a-z0-9-]{1,90})/signaler', [PublicController::class, 'report'], null],
+    ['GET',  '/studio/([a-z0-9-]{1,80})',    [PublicController::class, 'studio'], null],
+    ['GET',  '/sortie/(\d+)/(web|android|ios)', [PublicController::class, 'out'], null],
     ['GET',  '/sponsorise',             [PublicController::class, 'sponsored'], null],
     ['GET',  '/contact',                [PublicController::class, 'contact'], null],
     ['GET',  '/mentions-legales',       [PublicController::class, 'legal'], null],
@@ -44,7 +50,8 @@ return [
     ['POST', '/compte/mot-de-passe',    [AccountController::class, 'changePassword'], 'auth'],
 
     // Espaces
-    ['GET',  '/compte',                 [AccountController::class, 'home'], ['client']],
+    ['GET',  '/compte',                 [FavoriteController::class, 'index'], ['client', 'developer']],
+    ['POST', '/favoris/(\d+)',          [FavoriteController::class, 'toggle'], ['client', 'developer']],
     ['GET',  '/dev',                    [DevController::class, 'home'], ['developer']],
     ['GET',  '/moderation',             [ModerationController::class, 'home'], ['moderator', 'admin']],
 
@@ -55,6 +62,9 @@ return [
     ['POST', '/admin/utilisateurs/(\d+)/role',     [AdminController::class, 'changeRole'], ['admin']],
     ['POST', '/admin/utilisateurs/(\d+)/suspendre', [AdminController::class, 'suspend'], ['admin']],
     ['POST', '/admin/utilisateurs/(\d+)/restaurer', [AdminController::class, 'restore'], ['admin']],
+    ['GET',  '/admin/selections',       [AdminController::class, 'selections'], ['admin']],
+    ['POST', '/admin/selections',       [AdminController::class, 'addSelection'], ['admin']],
+    ['POST', '/admin/selections/(\d+)/(monter|descendre|retirer)', [AdminController::class, 'moveSelection'], ['admin']],
     ['GET',  '/admin/journal',          [AdminController::class, 'log'], ['admin']],
     ['GET',  '/admin/parametres',       [AdminController::class, 'settings'], ['admin']],
     ['POST', '/admin/parametres',       [AdminController::class, 'saveSettings'], ['admin']],

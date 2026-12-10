@@ -4,3 +4,6 @@ private/storage/**/*
 !private/storage/**/.gitkeep
 dist/
 node_modules/
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/.gitkeep

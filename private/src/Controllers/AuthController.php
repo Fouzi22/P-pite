@@ -17,6 +17,13 @@ final class AuthController extends Controller
 {
     public function loginForm(): void
     {
+        $fav = (string) ($_GET['favori'] ?? '');
+        if (preg_match('/^[a-z0-9-]{1,90}$/', $fav)) {
+            // Après connexion, retour sur la fiche pour enregistrer le favori.
+            $_SESSION['_intended'] = '/projet/' . $fav;
+            flash('info', t('project.fav.login'));
+            redirect_to('/connexion');
+        }
         $this->view('auth/login', [], ['title' => t('auth.login.title')]);
     }
 

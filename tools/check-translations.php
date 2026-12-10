@@ -30,6 +30,8 @@ foreach (['user.registered','install.first_admin','user.role_changed','user.susp
 foreach (['sponsored','contact','legal','privacy'] as $p) { $dynamic[] = "page.$p.title"; $dynamic[] = "page.$p.body"; }
 foreach (['site_name','contact_email','receipt_email','ccp_holder_last_name','ccp_holder_first_name','ccp_rib','order_expiry_days'] as $s) $dynamic[] = "settings.$s";
 foreach (['val.required','val.email','val.min','val.max','val.password_min','val.same','val.choice','val.accepted','auth.error.invalid','auth.error.suspended','auth.error.throttled','auth.error.email_taken','admin.error.last_admin','admin.error.self','admin.settings.error.rib','admin.settings.error.expiry','install.error.key','profile.error.current_password'] as $k) $dynamic[] = $k;
+foreach (['report.reason.broken_link','report.reason.misleading','report.reason.inappropriate','report.reason.other','project.fav.on','project.fav.off','project.fav.added','project.fav.removed','out.web','out.android','out.ios','out.short.web','out.short.android','out.short.ios','lang.fr','lang.ar','lang.en','lang.in.fr','lang.in.ar','lang.in.en','audit.selection.added','audit.selection.removed','catalogue.sort.relevance'] as $k) $dynamic[] = $k;
+foreach (['ar','fr','en','kab','es','de','it','tr','zh'] as $l) $dynamic[] = "plang.$l";
 foreach ($dynamic as $k) if (!isset($langs['fr'][$k])) { echo "[dyn] clé inconnue : $k\n"; $fail++; }
 echo $fail ? "$fail problème(s)\n" : "Traductions complètes : " . count($langs['fr']) . " clés × 3 langues\n";
 exit($fail ? 1 : 0);

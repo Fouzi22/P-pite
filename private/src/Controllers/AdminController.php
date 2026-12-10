@@ -5,6 +5,8 @@ namespace Pepite\Controllers;
 
 use Pepite\Audit;
 use Pepite\Auth;
+use Pepite\Catalog;
+use Pepite\Stats;
 use Pepite\Db;
 use Pepite\HttpException;
 use Pepite\Settings;
@@ -33,7 +35,16 @@ final class AdminController extends Controller
              ORDER BY a.id DESC LIMIT 8"
         );
         $paymentReady = Settings::get('ccp_rib') !== '' && Settings::get('receipt_email') !== '' && Settings::get('ccp_holder_last_name') !== '';
-        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady], t('admin.overview'), 'overview');
+        $catalog = [
+            'live' => (int) Db::value("SELECT COUNT(*) FROM projects p JOIN users u ON u.id = p.owner_id AND u.status = 'active' WHERE p.live_revision_id IS NOT NULL AND p.is_suspended = 0"),
+            'pending' => (int) Db::value("SELECT COUNT(*) FROM project_revisions WHERE status = 'pending'"),
+            'oldest' => Db::value("SELECT MIN(submitted_at) FROM project_revisions WHERE status = 'pending'"),
+            'reports' => (int) Db::value("SELECT COUNT(*) FROM reports WHERE status IN ('open','forwarded')"),
+        ];
+        $top = Stats::top(30, 5);
+        $names = array_column(Catalog::byIds(array_column($top, 'project_id')), null, 'id');
+        $top = array_values(array_filter(array_map(static fn($t) => isset($names[$t['project_id']]) ? $t + ['p' => $names[$t['project_id']]] : null, $top)));
+        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady, 'catalog' => $catalog, 'top' => $top], t('admin.overview'), 'overview');
     }
 
     public function users(): void
@@ -228,5 +239,63 @@ final class AdminController extends Controller
         }
         flash('success', t('admin.settings.saved'));
         redirect_to('/admin/parametres');
+    }
+
+    /* ---------- Sélection de la rédaction (jamais vendue) ---------- */
+
+    public function selections(): void
+    {
+        $this->requireRole('admin');
+        $picks = Db::all('SELECT id, project_id, sort_order FROM editorial_picks ORDER BY sort_order, id');
+        $projects = array_column(Catalog::byIds(array_column($picks, 'project_id')), null, 'id');
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $results = $q !== '' ? Catalog::search(['q' => $q], 1, 10)['items'] : [];
+        $this->space('admin/selections', [
+            'picks' => $picks, 'projects' => $projects, 'q' => $q,
+            'results' => $results, 'picked' => array_map('intval', array_column($picks, 'project_id')),
+        ], t('admin.sel.title'), 'selections');
+    }
+
+    public function addSelection(): void
+    {
+        $this->requireRole('admin');
+        $pid = (int) ($_POST['project_id'] ?? 0);
+        $p = Catalog::byIds([$pid])[0] ?? null;
+        if ($p === null) {
+            throw new HttpException(404);
+        }
+        $max = (int) Db::value('SELECT COALESCE(MAX(sort_order), 0) FROM editorial_picks');
+        Db::run('INSERT IGNORE INTO editorial_picks (project_id, sort_order, created_by) VALUES (?, ?, ?)', [$pid, $max + 10, Auth::id()]);
+        Audit::log('selection.added', 'project', $pid, ['name' => $p['name']]);
+        flash('success', t('admin.sel.added', ['name' => $p['name']]));
+        redirect_to('/admin/selections');
+    }
+
+    public function moveSelection(string $id, string $action): void
+    {
+        $this->requireRole('admin');
+        $pick = Db::one('SELECT * FROM editorial_picks WHERE id = ?', [(int) $id]);
+        if ($pick === null) {
+            throw new HttpException(404);
+        }
+        if ($action === 'retirer') {
+            Db::run('DELETE FROM editorial_picks WHERE id = ?', [$pick['id']]);
+            Audit::log('selection.removed', 'project', (int) $pick['project_id']);
+            flash('success', t('admin.sel.removed'));
+            redirect_to('/admin/selections');
+        }
+        Db::tx(function () use ($pick, $action) {
+            $all = Db::all('SELECT id FROM editorial_picks ORDER BY sort_order, id FOR UPDATE');
+            $ids = array_map('intval', array_column($all, 'id'));
+            $i = array_search((int) $pick['id'], $ids, true);
+            $j = $action === 'monter' ? $i - 1 : $i + 1;
+            if ($i !== false && isset($ids[$j])) {
+                [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+            }
+            foreach ($ids as $k => $pid) {
+                Db::run('UPDATE editorial_picks SET sort_order = ? WHERE id = ?', [($k + 1) * 10, $pid]);
+            }
+        });
+        redirect_to('/admin/selections');
     }
 }
