@@ -20,7 +20,7 @@ FIXED_TIME = time.localtime()[:6]
 def excluded(rel):
     if rel == 'private/config.php':
         return True
-    if rel.startswith('private/storage/'):
+    if rel.startswith('private/storage/') or rel.startswith('public/uploads/'):
         return os.path.basename(rel) not in ('.htaccess', '.gitkeep')
     return os.path.basename(rel) in ('.DS_Store',)
 
