@@ -1045,3 +1045,37 @@ td.c-ref small,td small{display:block;color:var(--mute);font-size:12px;margin-to
 .camp-card .kv dd a.u{font-weight:600}
 .camp-card .cid small{display:block;color:var(--mute);font-size:13px}
 .camp .left.done{color:var(--mute);font-weight:500}
+/* ---------- Lot 6 : administration ---------- */
+.cat-list li.off{opacity:.6}
+.cat-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--blue-s);color:var(--blue);flex:none}
+.cat-ic .ic{width:19px;height:19px}
+.cat-list .sl-n small{display:block}
+.cat-list .sl-a{align-items:center}
+.icon-pick{display:flex;flex-wrap:wrap;gap:6px}
+.icon-pick label{cursor:pointer}
+.icon-pick input{position:absolute;opacity:0;pointer-events:none}
+.icon-pick span{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink2);background:#fff}
+.icon-pick input:checked+span{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.icon-pick input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.p-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}
+.p-acts form{margin:0}
+.p-acts details{flex-basis:100%;text-align:end}
+.p-acts details form{text-align:start}
+.tr-list{list-style:none;margin:0;padding:0}
+.tr-list li{padding:14px 0;border-top:1px solid var(--line)}
+.tr-list li:first-child{border-top:0;padding-top:0}
+.tr-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tr-h code{overflow-wrap:anywhere;white-space:normal}
+.tr-h .btn{margin-inline-start:auto}
+.tr-v{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}
+.tr-v dt{color:var(--mute);font-size:12px;font-weight:600;padding-top:2px}
+.tr-v dd{margin:0;overflow-wrap:anywhere}
+.tr-v dd[dir=rtl]{text-align:right}
+.tr-field textarea{min-height:54px}
+@container app (max-width:760px){
+  .stack.lbl td[data-l]:not(.c-pj){display:flex;justify-content:space-between;gap:12px}
+  .stack.lbl td[data-l]:not(.c-pj)::before{content:attr(data-l);color:var(--mute);font-size:13px}
+  .p-acts{justify-content:flex-start}
+  .p-acts details{text-align:start}
+  .of-grid .field[style*="span 2"]{grid-column:auto!important}
+}

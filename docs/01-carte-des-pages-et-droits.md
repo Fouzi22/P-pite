@@ -63,15 +63,15 @@ Version 0.1, à valider avec le prototype (`prototype/index.html`).
 |---|---|
 | Vue d'ensemble | Recherche d'un virement par référence, projets en attente, virements à vérifier, campagnes actives, montants confirmés en DA, projets les plus consultés |
 | Utilisateurs et rôles | Recherche, suspension / restauration, attribution des rôles (dernier admin actif protégé) |
-| Modérateurs | Comptes modérateurs et volume de décisions |
-| Projets | Tous les statuts, suspension / restauration, accès à l'examen |
-| Catégories | Création, ordre, traductions |
+| Modérateurs | Comptes modérateurs et administrateurs, décisions sur 30 jours et au total, répartition, signalements traités, dernière action |
+| Projets | Tous les statuts avec compteurs, recherche (nom, éditeur, e-mail), filtre par catégorie, signalements ouverts, suspension avec motif / restauration, accès à l'examen |
+| Catégories | Création et modification (nom FR / AR / EN, adresse, icône), ordre, masquage ; suppression seulement si jamais utilisée |
 | Signalements | Vue complète, y compris ceux transmis par les modérateurs |
 | Sélections éditoriales | Composition du carrousel « Sélection de la rédaction » |
 | Offres Boost | Nom, prix en DA, durée, emplacement, places disponibles, activation |
 | Commandes et paiements | Recherche par référence, vérification, saisie de la référence du virement, confirmation ou refus |
 | Campagnes | Programmées, actives, terminées ; fin automatique à l'expiration |
-| Traductions | Textes de l'interface en FR / AR / EN, clés manquantes signalées |
+| Traductions | Tous les textes de l'interface et des pages (mentions légales, confidentialité…) en FR / AR / EN : recherche, textes manquants ou modifiés, modification avec contrôle des variables `{n}`, retour au texte d'origine, historique |
 | Paramètres | Site, e-mails sortants, coordonnées de paiement (titulaire, RIB CCP, e-mail des reçus) |
 | Journal d'activité | Décisions de modération, changements de rôle, validations de paiement |
 

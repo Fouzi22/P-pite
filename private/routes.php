@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 use Pepite\Controllers\AccountController;
 use Pepite\Controllers\AdminBoostController;
+use Pepite\Controllers\AdminCatalogController;
+use Pepite\Controllers\AdminTranslationController;
 use Pepite\Controllers\AdminController;
 use Pepite\Controllers\BoostController;
 use Pepite\Controllers\AuthController;
@@ -91,6 +93,14 @@ return [
     ['GET',  '/admin/selections',       [AdminController::class, 'selections'], ['admin']],
     ['POST', '/admin/selections',       [AdminController::class, 'addSelection'], ['admin']],
     ['POST', '/admin/selections/(\d+)/(monter|descendre|retirer)', [AdminController::class, 'moveSelection'], ['admin']],
+    ['GET',  '/admin/projets',          [AdminCatalogController::class, 'projects'], ['admin']],
+    ['GET',  '/admin/categories',       [AdminCatalogController::class, 'categories'], ['admin']],
+    ['POST', '/admin/categories',       [AdminCatalogController::class, 'saveCategory'], ['admin']],
+    ['POST', '/admin/categories/(\d+)/(monter|descendre|supprimer)', [AdminCatalogController::class, 'moveCategory'], ['admin']],
+    ['GET',  '/admin/moderateurs',      [AdminCatalogController::class, 'moderators'], ['admin']],
+    ['GET',  '/admin/traductions',      [AdminTranslationController::class, 'index'], ['admin']],
+    ['GET',  '/admin/traductions/modifier', [AdminTranslationController::class, 'edit'], ['admin']],
+    ['POST', '/admin/traductions/modifier', [AdminTranslationController::class, 'save'], ['admin']],
     ['POST', '/admin/projets/(\d+)/suspendre', [AdminController::class, 'suspendProject'], ['admin']],
     ['POST', '/admin/projets/(\d+)/restaurer', [AdminController::class, 'restoreProject'], ['admin']],
     ['GET',  '/admin/boost/offres',     [AdminBoostController::class, 'offers'], ['admin']],

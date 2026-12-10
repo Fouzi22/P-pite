@@ -78,4 +78,21 @@ final class Db
             throw $e;
         }
     }
+
+    /** Migrations attendues par cette version du code et absentes de la base (oubli d'import dans phpMyAdmin). */
+    public static function missingMigrations(): array
+    {
+        $expected = [];
+        foreach (glob(PRIVATE_DIR . '/sql/migrations/*.sql') ?: [] as $f) {
+            $expected[] = basename($f, '.sql');
+        }
+        try {
+            $done = array_column(self::all('SELECT version FROM schema_migrations'), 'version');
+        } catch (Throwable) {
+            return $expected;
+        }
+        // Comparaison sur le numéro (001, 002…) : le nom enregistré par la migration 001 est plus court que son fichier.
+        $doneNum = array_map(static fn($v) => substr((string) $v, 0, 3), $done);
+        return array_values(array_filter($expected, static fn($f) => !in_array(substr($f, 0, 3), $doneNum, true)));
+    }
 }

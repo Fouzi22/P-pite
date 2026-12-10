@@ -1,0 +1,27 @@
+PÉPITE · PATCH 006 · LOT 6 (administration complète et livraison finale)
+
+1. Gestionnaire de fichiers cPanel › /home/footba36/pepite/ › Charger pepite-patch-006.zip
+2. Clic droit › Extraire dans /home/footba36/pepite/ (accepter le remplacement des fichiers)
+3. Supprimez le ZIP.
+4. phpMyAdmin › votre base › Importer › private/sql/migrations/006_lot6_traductions.sql
+   (fichier inclus dans ce patch). Il crée la table translation_overrides, où sont
+   rangés les textes que vous modifiez depuis l'administration. Sans risque s'il est
+   importé deux fois. Tant qu'il n'est pas importé, la Vue d'ensemble de
+   l'administration affiche une alerte rouge qui nomme le fichier.
+
+Prérequis : les patchs 002, 003, 004 et 005 doivent déjà être installés.
+
+Nouveautés dans Administration :
+- Projets : toutes les fiches, tous statuts, recherche, filtre par catégorie,
+  suspension avec motif et restauration directement depuis la liste.
+- Catégories : ajouter, renommer en FR / AR / EN, choisir l'icône, changer l'ordre,
+  masquer. Une catégorie déjà utilisée ne peut pas être supprimée, seulement masquée.
+- Modérateurs : volume de décisions de chaque membre de l'équipe.
+- Traductions : modifiez n'importe quel texte du site dans les trois langues, y compris
+  les mentions légales et la politique de confidentialité (clés page.legal.body et
+  page.privacy.body). « Revenir au texte d'origine » annule une modification.
+
+Après l'installation : relisez Administration › Traductions › « page.legal.body »
+(FR / AR / EN) et complétez-le avec les informations légales de votre activité.
+
+Votre config.php, vos fichiers envoyés et vos données ne sont pas modifiés.

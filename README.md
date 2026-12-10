@@ -17,7 +17,7 @@ private/
   lang/          fr.php, ar.php, en.php (traductions centralisées)
   sql/pepite.sql structure à importer dans phpMyAdmin
   storage/       sessions, journaux, e-mails de test (protégé)
-docs/            carte des pages, matrice des droits, guide d'installation, captures
+docs/            carte des pages, matrice des droits, guide d'installation, recette, captures
 prototype/       prototype HTML de la direction visuelle
 tests/           test de bout en bout (Playwright)
 tools/           contrôle des traductions, fabrication des ZIP
@@ -32,7 +32,7 @@ tools/           contrôle des traductions, fabrication des ZIP
 | 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts, téléversements, statistiques, page studio | Livré (patch 003) |
 | 4 | Modération : file, examen avec comparaison, décisions notifiées, signalements, historique, suspension de projet | Livré (patch 004) |
 | 5 | Boost : offres, commandes à référence unique, paiement CCP / BaridiMob avec reçu par e-mail, vérification des virements, campagnes sponsorisées à expiration automatique | Livré (patch 005) |
-| 6 | Administration complète, recette de bout en bout, livraison finale | À faire |
+| 6 | Administration complète (projets, catégories, modérateurs, traductions modifiables en ligne), alerte de migration manquante, recette de bout en bout, livraison finale | Livré (patch 006) |
 
 ## Commandes utiles (développement)
 
@@ -45,11 +45,11 @@ php tools/check-translations.php
 ```
 
 ```bash
-BASE=http://127.0.0.1:8080 INSTALL_KEY=... MAIL_DIR=private/storage/mail node tests/e2e-lot1.js
+BASE=http://127.0.0.1:8080 INSTALL_KEY=... MAIL_DIR=private/storage/mail node tests/e2e-lot1.js   # un lot ; run-all.sh rejoue les six
 ```
 
 ```bash
-python3 tools/build.py full pepite-lot1
+python3 tools/build.py full pepite-1.6.0
 ```
 
 ```bash

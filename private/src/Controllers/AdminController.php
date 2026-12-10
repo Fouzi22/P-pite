@@ -34,6 +34,7 @@ final class AdminController extends Controller
              LEFT JOIN users t ON a.target_type = 'user' AND t.id = a.target_id
              ORDER BY a.id DESC LIMIT 8"
         );
+        $missing = Db::missingMigrations();
         $paymentReady = Settings::get('ccp_rib') !== '' && Settings::get('receipt_email') !== '' && Settings::get('ccp_holder_last_name') !== '';
         $catalog = [
             'live' => (int) Db::value("SELECT COUNT(*) FROM projects p JOIN users u ON u.id = p.owner_id AND u.status = 'active' WHERE p.live_revision_id IS NOT NULL AND p.is_suspended = 0"),
@@ -44,7 +45,7 @@ final class AdminController extends Controller
         $top = Stats::top(30, 5);
         $names = array_column(Catalog::byIds(array_column($top, 'project_id')), null, 'id');
         $top = array_values(array_filter(array_map(static fn($t) => isset($names[$t['project_id']]) ? $t + ['p' => $names[$t['project_id']]] : null, $top)));
-        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady, 'catalog' => $catalog, 'top' => $top, 'boost' => \Pepite\Boost::adminStats()], t('admin.overview'), 'overview');
+        $this->space('admin/overview', ['stats' => $stats, 'recent' => $recent, 'paymentReady' => $paymentReady, 'catalog' => $catalog, 'top' => $top, 'boost' => \Pepite\Boost::adminStats(), 'missing' => $missing], t('admin.overview'), 'overview');
     }
 
     public function users(): void
@@ -309,7 +310,7 @@ final class AdminController extends Controller
             throw new HttpException(404);
         }
         $reason = trim(mb_substr((string) ($_POST['reason'] ?? ''), 0, 255));
-        $back = preg_match('#^/moderation/[a-z0-9/?=&_-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
+        $back = preg_match('#^/(moderation/|admin/projets)[a-z0-9/?=&_%.-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
         if (mb_strlen($reason) < 5) {
             flash('error', t('mod.err.note'));
             redirect_to($back);
@@ -328,7 +329,7 @@ final class AdminController extends Controller
         if ($p === null) {
             throw new HttpException(404);
         }
-        $back = preg_match('#^/moderation/[a-z0-9/?=&_-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
+        $back = preg_match('#^/(moderation/|admin/projets)[a-z0-9/?=&_%.-]*$#i', (string) ($_POST['back'] ?? '')) ? (string) $_POST['back'] : '/moderation/signalements';
         Db::run('UPDATE projects SET is_suspended = 0, suspended_reason = NULL WHERE id = ?', [$p['id']]);
         Audit::log('project.restored', 'project', (int) $p['id'], ['name' => $p['name']]);
         \Pepite\Moderation::notify((int) $p['id'], 'restore', '');

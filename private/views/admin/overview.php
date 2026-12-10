@@ -14,6 +14,9 @@ $max = max(1, max($stats['byRole']));
   </form>
 </section>
 
+<?php if ($missing): ?>
+<div class="flash error" style="margin-bottom:18px"><?= icon('alert') ?><span><?= e(t('admin.migrations_missing', ['files' => implode(', ', array_map(static fn($m) => $m . '.sql', $missing))])) ?></span></div>
+<?php endif; ?>
 <?php if (!$paymentReady): ?>
 <div class="flash warn" style="margin-bottom:18px"><?= icon('alert') ?><span><?= e(t('admin.payment_missing')) ?> <a href="<?= href('/admin/parametres') ?>" style="color:inherit;font-weight:700"><?= e(t('admin.payment_configure')) ?></a></span></div>
 <?php endif; ?>

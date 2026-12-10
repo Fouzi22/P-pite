@@ -15,7 +15,7 @@ Dossier d'installation prévu : `/home/footba36/pepite/`
 cPanel › **Sélectionner une version de PHP** (ou **MultiPHP Manager**) :
 
 - version **8.2 ou plus** pour le domaine de Pépite ;
-- extensions cochées : `pdo_mysql`, `mbstring`, `intl`, `openssl`, `fileinfo`.
+- extensions cochées : `pdo_mysql`, `mbstring`, `intl`, `openssl`, `fileinfo`, `gd`.
 
 `intl` sert à afficher les dates en arabe ; sans elle, le site fonctionne avec des dates au format 10/12/2026.
 
@@ -109,6 +109,13 @@ Administration › **Offres Boost** : nom (FR / AR / EN), prix en DA, durée, em
 
 Le modérateur s'inscrit d'abord normalement (en client). Puis Administration › **Utilisateurs et rôles** › son compte › **Rôle** : Modérateur.
 
+## 11. Catégories, textes du site et suivi de l'équipe
+
+- Administration › **Catégories** : ajoutez ou renommez une catégorie dans les trois langues, choisissez son icône et son ordre avec ↑ ↓. Décocher « Visible » la retire des menus et du formulaire des développeurs ; ses projets restent en ligne. Une catégorie déjà utilisée ne peut pas être supprimée.
+- Administration › **Traductions** : cherchez un texte (par son contenu ou sa clé), « Modifier », puis enregistrez. Le changement est immédiat. Les variables entre accolades (`{n}`, `{name}`…) doivent être conservées telles quelles ; le code HTML n'est jamais interprété. Cochez « Revenir au texte d'origine » pour annuler. **À faire une fois** : complétez `page.legal.body` (mentions légales) et `page.privacy.body` (confidentialité) avec les informations de votre activité. Une ligne commençant par `## ` devient un intertitre.
+- Administration › **Projets** : toutes les fiches, avec suspension (motif obligatoire, envoyé à l'éditeur) et restauration.
+- Administration › **Modérateurs** : décisions de chaque modérateur sur 30 jours et au total.
+
 ## Vérifications après installation
 
 - [ ] `https://votre-domaine/` redirige vers `/fr/` (ou la langue du navigateur).
@@ -117,6 +124,8 @@ Le modérateur s'inscrit d'abord normalement (en client). Puis Administration �
 - [ ] Inscription d'un compte test, puis « Mot de passe oublié » : l'e-mail arrive (regardez aussi les indésirables).
 - [ ] Administration › Vue d'ensemble : plus d'alerte « coordonnées de paiement incomplètes ».
 - [ ] Un compte développeur avec un projet approuvé voit les offres dans « Booster un projet ».
+- [ ] Administration › Vue d'ensemble : aucune alerte « Base de données à mettre à jour ».
+- [ ] Administration › Traductions : « tout est traduit » ; mentions légales complétées.
 
 ## Mises à jour (patchs numérotés)
 
@@ -124,7 +133,7 @@ Chaque évolution est livrée sous forme de ZIP numéroté (`pepite-patch-002.zi
 
 1. Gestionnaire de fichiers › `/home/footba36/pepite/` › **Charger** le patch.
 2. Clic droit › **Extraire** dans `/home/footba36/pepite/` en acceptant de remplacer les fichiers.
-3. Si le patch contient un fichier `private/sql/migrations/NNN_*.sql`, importez-le dans phpMyAdmin (une seule fois).
+3. Si le patch contient un fichier `private/sql/migrations/NNN_*.sql`, importez-le dans phpMyAdmin. Un import en double est sans risque. Si vous l'oubliez, Administration › Vue d'ensemble affiche une alerte rouge qui nomme le fichier manquant.
 4. Supprimez le ZIP.
 
 `config.php`, les fichiers envoyés par les utilisateurs et la base de données ne sont jamais écrasés.

@@ -7,12 +7,13 @@ $vars = [
     'to' => isset($d['to']) ? role_label($d['to']) : '',
     'role' => isset($d['role']) ? role_label($d['role']) : '',
     'reason' => $d['reason'] ?? '',
+    'key' => $d['key'] ?? '',
     'fields' => isset($d['fields']) ? implode(', ', array_map(static fn($f) => t('settings.' . $f), $d['fields'])) : '',
 ];
 $key = 'audit.' . $r['action'];
 $text = t($key, $vars);
 echo e($text === $key ? $r['action'] : $text);
-if (in_array($r['target_type'], ['project', 'order', 'offer'], true) && !empty($d['name'])) {
+if (in_array($r['target_type'], ['project', 'order', 'offer', 'category'], true) && !empty($d['name'])) {
     echo ' · <b>' . e($d['name']) . '</b>';
 }
 if ($r['target_type'] === 'user' && $r['target_id'] && empty($hideLink)): ?>

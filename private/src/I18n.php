@@ -34,13 +34,47 @@ final class I18n
         return self::LANGS[self::lang()]['dir'];
     }
 
+    private static array $files = [];
+
+    /** Textes livrés dans private/lang/{langue}.php, sans les modifications faites dans l'administration. */
+    public static function fileStrings(string $lang): array
+    {
+        if (!isset(self::$files[$lang])) {
+            $file = PRIVATE_DIR . '/lang/' . $lang . '.php';
+            self::$files[$lang] = isset(self::LANGS[$lang]) && is_file($file) ? (require $file) : [];
+        }
+        return self::$files[$lang];
+    }
+
+    /** Textes modifiés dans Administration › Traductions (table translation_overrides). */
+    public static function overrides(string $lang): array
+    {
+        try {
+            return array_column(Db::all('SELECT tkey, value FROM translation_overrides WHERE lang = ?', [$lang]), 'value', 'tkey');
+        } catch (\Throwable) {
+            return []; // base non configurée ou migration 006 pas encore importée : textes d'origine
+        }
+    }
+
     private static function strings(string $lang): array
     {
         if (!isset(self::$strings[$lang])) {
-            $file = PRIVATE_DIR . '/lang/' . $lang . '.php';
-            self::$strings[$lang] = is_file($file) ? (require $file) : [];
+            $base = self::fileStrings($lang);
+            foreach (self::overrides($lang) as $k => $v) {
+                // Seuls les textes simples existants sont remplaçables (les formes plurielles restent dans les fichiers).
+                if (isset($base[$k]) && is_string($base[$k]) && $v !== '') {
+                    $base[$k] = $v;
+                }
+            }
+            self::$strings[$lang] = $base;
         }
         return self::$strings[$lang];
+    }
+
+    /** À appeler après une modification pour que la page suivante de la même requête voie le nouveau texte. */
+    public static function forget(): void
+    {
+        self::$strings = [];
     }
 
     /** Translation with {placeholder} replacement; falls back to French, then to the key. */
