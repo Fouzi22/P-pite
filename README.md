@@ -61,5 +61,9 @@ python3 tools/build.py demo pepite-demo
 ```
 
 ```bash
+python3 tools/build.py xampp pepite-xampp-1.6.0   # kit de test local XAMPP (base, démo et comptes de test)
+```
+
+```bash
 tests/run-all.sh http://127.0.0.1:8080 pepite <install_key> private/storage/mail
 ```

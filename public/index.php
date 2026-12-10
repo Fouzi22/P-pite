@@ -9,6 +9,12 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+if (PHP_VERSION_ID < 80200) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Pépite nécessite PHP 8.2 ou plus récent (version actuelle : ' . PHP_VERSION . ').');
+}
+
 define('PUBLIC_DIR', __DIR__);
 
 // Le dossier private/ est à côté de public/ (voir le guide d'installation).

@@ -1,0 +1,4 @@
+# Pépite (test XAMPP) : fichiers d'installation non servis par le web.
+<FilesMatch "\.(sql|txt|md)$">
+    Require all denied
+</FilesMatch>

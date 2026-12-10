@@ -126,11 +126,11 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
   const link = mail && (fs.readFileSync(path.join(MAIL_DIR, mail), 'utf8').match(/https?:\/\/\S+\/reinitialiser\/[a-f0-9]{64}/) || [])[0];
   ok(!!link, 'oubli : e-mail envoyé avec un lien de réinitialisation (langue du compte : arabe)');
   const NEW = 'nouvelle phrase de passe 2027';
-  await cli.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
+  await cli.goto(link.replace(/^.*?(?=\/(fr|ar|en)\/reinitialiser\/)/, BASE));
   await cli.fill('#password', NEW); await cli.fill('#password_confirm', NEW); await cli.click('form.form button[type=submit]');
   await cli.fill('#email', 'client@pepite.test'); await cli.fill('#password', NEW); await cli.click('form.form button[type=submit]');
   ok(/\/compte$/.test(cli.url()), 'oubli : connexion avec le nouveau mot de passe');
-  ok((await cli.goto(link.replace(/^https?:\/\/[^/]+/, BASE))).status() === 200 && (await cli.textContent('.lead')).length > 0, 'oubli : lien déjà utilisé affiché comme invalide');
+  ok((await cli.goto(link.replace(/^.*?(?=\/(fr|ar|en)\/reinitialiser\/)/, BASE))).status() === 200 && (await cli.textContent('.lead')).length > 0, 'oubli : lien déjà utilisé affiché comme invalide');
 
   // 11. Limitation des tentatives de connexion
   const t = await ctx(); const tp = await t.newPage();

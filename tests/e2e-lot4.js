@@ -12,7 +12,7 @@ const SHOTS = process.argv[2] || null;
 const FX = (f) => path.join(__dirname, 'fixtures', f);
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const PW = 'phrase de passe équipe 2026';
-const sql = (q) => execFileSync('mysql', ['-uroot', '-N', '-B', DB, '-e', q], { encoding: 'utf8' }).trim();
+const sql = (q) => execFileSync('mysql', ['-uroot', '-N', '-B', DB, '-e', "SET time_zone='+01:00'; " + q], { encoding: 'utf8' }).trim();
 const mails = () => (fs.existsSync(MAIL_DIR) ? fs.readdirSync(MAIL_DIR).filter((f) => f.endsWith('.eml')).map((f) => fs.readFileSync(path.join(MAIL_DIR, f), 'utf8')) : []);
 let failures = 0;
 const ok = (c, l) => { console.log((c ? 'OK   ' : 'FAIL ') + l); if (!c) failures++; };

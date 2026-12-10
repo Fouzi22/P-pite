@@ -1,0 +1,64 @@
+PÉPITE 1.6.0 · KIT DE TEST LOCAL (XAMPP, hors ligne)
+
+Ce kit sert uniquement à essayer Pépite sur votre ordinateur. Ne le mettez pas en
+ligne : il contient des comptes de test au mot de passe connu, et le mode débogage
+est activé. Pour l'hébergement, utilisez pepite-1.6.0.zip et son guide.
+
+PRÉREQUIS
+- XAMPP avec PHP 8.2 ou plus récent (https://www.apachefriends.org).
+  Vérifiez la version : http://localhost/dashboard/phpinfo.php
+- Panneau de contrôle XAMPP : démarrez « Apache » et « MySQL ».
+
+INSTALLATION (5 minutes)
+1. Extrayez le ZIP dans C:\xampp\htdocs\
+   Vous devez obtenir C:\xampp\htdocs\pepite\ avec dedans public\, private\,
+   index.php et pepite-xampp.sql.
+2. Ouvrez http://localhost/phpmyadmin › onglet « Importer » (sans sélectionner de
+   base à gauche) › Choisir un fichier › C:\xampp\htdocs\pepite\pepite-xampp.sql
+   › « Importer ».
+   Ce fichier crée la base « pepite » (il la remplace si elle existe déjà), avec
+   la structure, 8 projets de démonstration et 4 comptes de test.
+3. Ouvrez http://localhost/pepite/
+   (vous êtes redirigé vers http://localhost/pepite/public/fr/)
+
+COMPTES DE TEST (mot de passe pour tous : pepite-test-2026)
+- admin@pepite.local        Administrateur
+- moderateur@pepite.local   Modérateur
+- dev@pepite.local          Développeur
+- client@pepite.local       Client (langue préférée : arabe)
+Astuce : utilisez une fenêtre de navigation privée pour être connecté avec deux
+comptes en même temps (par exemple développeur et modérateur).
+
+PARCOURS CONSEILLÉ
+1. dev@ : Espace développeur › Nouveau projet › remplir › Soumettre.
+2. moderateur@ : File de modération › Examiner › Approuver.
+3. client@ : le projet apparaît au catalogue ; passez en arabe avec le sélecteur.
+4. dev@ : Booster un projet › choisir une offre › la page de paiement affiche une
+   référence PEP-XXXX-XXXX et des coordonnées CCP FICTIVES (RIB de zéros).
+5. admin@ : Vue d'ensemble › Retrouver un virement › collez la référence ›
+   saisissez une référence de virement inventée › confirmer : la campagne démarre
+   et le projet apparaît dans « Sponsorisé » sur l'accueil.
+
+E-MAILS
+Aucun e-mail n'est envoyé. Chacun (mot de passe oublié, décisions de modération,
+commandes) est enregistré dans C:\xampp\htdocs\pepite\private\storage\mail\
+sous forme de fichier .eml : ouvrez-le avec le Bloc-notes et copiez le lien.
+
+SI ÇA NE MARCHE PAS
+- « Erreur de connexion à la base » : MySQL n'est pas démarré, ou votre compte
+  root a un mot de passe : indiquez-le dans private\config.php ('password').
+- Page « Not Found » sur toutes les pages sauf l'accueil : dans XAMPP › Apache ›
+  Config › httpd.conf, vérifiez que la ligne « LoadModule rewrite_module » n'est
+  pas précédée de #, puis redémarrez Apache.
+- « Pépite nécessite PHP 8.2 ou plus récent » : installez une version de XAMPP
+  avec PHP 8.2 ou plus.
+- Dates en chiffres au lieu des mois en arabe : facultatif, dans XAMPP › Apache
+  › Config › php.ini, retirez le ; devant « extension=intl », puis redémarrez
+  Apache.
+- Les détails d'une erreur s'affichent à l'écran (mode débogage) et sont aussi
+  dans private\storage\logs\.
+- Vous avez extrait ailleurs que htdocs\pepite\ : adaptez 'base_url' dans
+  private\config.php (il ne sert qu'aux liens contenus dans les e-mails).
+
+Remettre à zéro : réimportez pepite-xampp.sql (toutes les données de test sont
+effacées).

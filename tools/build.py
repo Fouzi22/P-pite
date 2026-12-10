@@ -2,6 +2,7 @@
 """Fabrique les livrables Pépite.
 
   python3 tools/build.py full  NOM        → dist/NOM.zip (installation complète) + dist/pepite.sql
+  python3 tools/build.py xampp NOM       → dist/NOM.zip : kit de test local XAMPP (dossier pepite/)
   python3 tools/build.py patch NUM REF    → dist/pepite-patch-NUM.zip : fichiers ajoutés ou modifiés
                                             dans public/ et private/ depuis le commit git REF
 
@@ -103,7 +104,51 @@ def demo(name):
         z.writestr(zipfile.ZipInfo('LISEZMOI-DEMO.txt', FIXED_TIME), open(os.path.join(ROOT, 'tools/patch-notes/demo.txt'), encoding='utf-8').read())
     print(out)
 
+def xampp(name):
+    """Kit de test local XAMPP : dossier pepite/ prêt à copier dans htdocs, config locale,
+    un seul SQL (base + structure + démo + comptes de test)."""
+    full_files = []
+    build_sql()
+    os.makedirs(DIST, exist_ok=True)
+    for top in ('public', 'private'):
+        for dirpath, _, names in os.walk(os.path.join(ROOT, top)):
+            for n in names:
+                rel = os.path.relpath(os.path.join(dirpath, n), ROOT).replace(os.sep, '/')
+                if not excluded(rel):
+                    full_files.append(rel)
+    pw_hash = subprocess.run(['php', '-r', 'echo password_hash("pepite-test-2026", PASSWORD_DEFAULT);'],
+                             check=True, capture_output=True, text=True).stdout
+    def read(rel):
+        return open(os.path.join(ROOT, rel), encoding='utf-8').read()
+    sql = ('-- Pépite : base de TEST LOCAL pour XAMPP (structure + démonstration + comptes de test).\n'
+           '-- phpMyAdmin › onglet Importer (sans choisir de base) › ce fichier.\n'
+           '-- ATTENTION : supprime puis recrée la base « pepite ».\n'
+           'DROP DATABASE IF EXISTS pepite;\n'
+           'CREATE DATABASE pepite CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n'
+           'USE pepite;\nSET NAMES utf8mb4;\n\n' + read('private/sql/pepite.sql') + '\n' + read('demo/private/sql/demo/demo-installer.sql')
+           + read('tools/xampp/comptes.sql').replace('{HASH}', pw_hash))
+    out = os.path.join(DIST, name + '.zip')
+    def put(z, data, arc):
+        info = zipfile.ZipInfo('pepite/' + arc, FIXED_TIME); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
+        z.writestr(info, data)
+    with zipfile.ZipFile(out, 'w') as z:
+        for rel in sorted(full_files):
+            put(z, open(os.path.join(ROOT, rel), 'rb').read(), rel)
+        demo_up = os.path.join(ROOT, 'demo/public/uploads/demo')
+        for dirpath, _, names in os.walk(demo_up):
+            for n in sorted(names):
+                full = os.path.join(dirpath, n)
+                put(z, open(full, 'rb').read(), os.path.relpath(full, os.path.join(ROOT, 'demo')).replace(os.sep, '/'))
+        put(z, read('tools/xampp/config.php'), 'private/config.php')
+        put(z, read('tools/xampp/index.php'), 'index.php')
+        put(z, read('tools/xampp/htaccess'), '.htaccess')
+        put(z, sql, 'pepite-xampp.sql')
+        put(z, read('tools/xampp/LISEZMOI-XAMPP.txt'), 'LISEZMOI-XAMPP.txt')
+    print(out)
+
 if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'xampp':
+        xampp(sys.argv[2]); sys.exit(0)
     if len(sys.argv) >= 3 and sys.argv[1] == 'demo':
         demo(sys.argv[2]); sys.exit(0)
     if len(sys.argv) >= 3 and sys.argv[1] == 'full':
