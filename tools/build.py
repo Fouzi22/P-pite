@@ -59,6 +59,7 @@ def full(name):
         for rel in sorted(files):
             add(z, rel)
         add(z, 'docs/GUIDE-INSTALLATION.md', 'LISEZMOI-INSTALLATION.md')
+        add(z, 'docs/RECETTE.md', 'RECETTE.md')
     with open(os.path.join(ROOT, 'private/sql/pepite.sql'), 'rb') as src, open(os.path.join(DIST, 'pepite.sql'), 'wb') as dst:
         dst.write(src.read())
     print(out, len(files), 'fichiers')
