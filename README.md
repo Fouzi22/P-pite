@@ -28,7 +28,7 @@ tools/           contrôle des traductions, fabrication des ZIP
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Socle, comptes, rôles, sécurité, trois langues, administration des utilisateurs, paramètres de paiement | Livré |
-| 2 | Accueil avec carrousels, catalogue et filtres, fiche projet, page studio, favoris, signalements, statistiques | À faire |
+| 2 | Accueil avec carrousel éditorial, catalogue et filtres, fiche projet, page studio, favoris, signalements, statistiques, sélections éditoriales | Livré (patch 002) |
 | 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts | À faire |
 | 4 | Modération : file, examen, décisions, signalements, historique | À faire |
 | 5 | Boost et paiements CCP / BaridiMob, campagnes | À faire |
@@ -54,4 +54,12 @@ python3 tools/build.py full pepite-lot1
 
 ```bash
 python3 tools/build.py patch 002 <commit-de-référence>
+```
+
+```bash
+python3 tools/build.py demo pepite-demo
+```
+
+```bash
+tests/run-all.sh http://127.0.0.1:8080 pepite <install_key> private/storage/mail
 ```
