@@ -13,7 +13,7 @@ button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 
-body{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip;-webkit-font-smoothing:antialiased}
 .app{container:app/inline-size;background:var(--bg);min-height:100svh;position:relative;display:flex;flex-direction:column}
 .app[lang=ar]{font-family:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;line-height:1.7}
 .app[lang=ar] *{letter-spacing:0!important}
@@ -539,7 +539,7 @@ textarea.inp{height:auto;min-height:96px}
 .pw button:hover{background:var(--soft)}
 .chk a{color:var(--blue-d)}
 .roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.rc-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer}
+.roles .rc-card{position:relative;display:flex;margin:0;font-weight:400;flex-direction:column;gap:6px;padding:16px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer}
 .rc-card:has(input:checked){border-color:var(--blue);background:var(--blue-s)}
 .rc-card:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .rc-card input{position:absolute;opacity:0;pointer-events:none}
@@ -644,7 +644,7 @@ td small{display:block;color:var(--mute);font-size:13px}
 .err-page h1{font-family:var(--fd);font-weight:600;font-size:32px;margin:12px 0 8px}
 .err-page p{color:var(--mute);margin:0 0 20px;max-width:46ch}
 .ft .w{padding-block:4px}
-.ft .copy{color:var(--mute)}
+.ft .ft-copy{color:var(--mute)}
 
 @container app (max-width:900px){
   .space{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0}
@@ -666,3 +666,12 @@ td small{display:block;color:var(--mute);font-size:13px}
 html.no-scroll{overflow:hidden}
 .sr:focus{position:fixed;top:8px;inset-inline-start:8px;width:auto;height:auto;clip:auto;padding:10px 14px;background:var(--ink);color:#fff;border-radius:10px;z-index:200}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+.ft .w>*{flex:none}
+.ft .w>.sp{flex:1}
+.big-empty .btn{max-width:100%;white-space:normal;text-align:center;min-height:46px;height:auto;padding-block:10px}
+@container app (max-width:760px){
+  .ft .w{gap:10px 18px}
+  .ft .sp{display:none}
+  .ft .ft-copy{flex:1 1 100%}
+  .ft .logo{flex:1 1 100%}
+}

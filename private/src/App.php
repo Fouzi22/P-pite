@@ -54,7 +54,8 @@ final class App
 
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
         if ($method === 'POST' && !Csrf::check($_POST['_csrf'] ?? null)) {
-            throw new HttpException(419);
+            // 403 standard (Apache transforme les codes inconnus comme 419 en 500), message « session expirée ».
+            throw new HttpException(403, 'csrf');
         }
 
         Router::dispatch($method, $path);
@@ -127,6 +128,7 @@ final class App
     public static function handleException(Throwable $e): void
     {
         $status = $e instanceof HttpException ? $e->status : 500;
+        $variant = $e instanceof HttpException && $e->getMessage() === 'csrf' ? 419 : $status;
         if ($status === 500) {
             error_log('[Pépite] ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
         }
@@ -140,8 +142,9 @@ final class App
             }
             echo View::render('errors/error', [
                 'status' => $status,
+                'variant' => $variant,
                 'detail' => self::config('debug') && $status === 500 ? $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')' : null,
-            ], 'public', ['title' => t('error.' . $status . '.title')]);
+            ], 'public', ['title' => t('error.' . $variant . '.title')]);
         } catch (Throwable $inner) {
             error_log('[Pépite] error page failed: ' . $inner->getMessage());
             echo 'Erreur ' . $status;

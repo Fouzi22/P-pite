@@ -1,15 +1,57 @@
 # Pépite
 
 Plateforme trilingue (français, arabe, anglais) où développeurs et éditeurs présentent leurs sites web et applications mobiles.
-Cible technique : PHP 8.2 + MySQL/MariaDB, hébergement mutualisé cPanel sans SSH.
+PHP 8.2+ et MySQL/MariaDB, pour hébergement mutualisé cPanel sans SSH.
 
-## État actuel : étape 1, direction visuelle à valider
+## Structure
 
-| Élément | Emplacement |
-|---|---|
-| Carte des pages, matrice des droits, cycles de vie, lots prévus | `docs/01-carte-des-pages-et-droits.md` |
-| Prototype navigable (accueil, fiche projet, dashboard admin) | `prototype/index.html` (s'ouvre directement dans un navigateur) |
-| Captures ordinateur et mobile, français et arabe | `docs/captures/` |
+```
+public/          racine web (front controller index.php, .htaccess, CSS, JS, logo)
+private/
+  bootstrap.php  amorçage
+  config.example.php  modèle de configuration (copier en config.php, jamais versionné)
+  routes.php     toutes les URL, avec le rôle autorisé pour chacune
+  src/           noyau : App, Router, Auth, Session, Csrf, Db, I18n, Mailer, Throttle, Audit, Settings
+  src/Controllers/
+  views/         gabarits PHP (layouts, partials, pages)
+  lang/          fr.php, ar.php, en.php (traductions centralisées)
+  sql/pepite.sql structure à importer dans phpMyAdmin
+  storage/       sessions, journaux, e-mails de test (protégé)
+docs/            carte des pages, matrice des droits, guide d'installation, captures
+prototype/       prototype HTML de la direction visuelle
+tests/           test de bout en bout (Playwright)
+tools/           contrôle des traductions, fabrication des ZIP
+```
 
-Le prototype est un fichier HTML autonome : projets, studios et coordonnées de paiement y sont fictifs.
-Le développement PHP commence après validation de la direction visuelle.
+## Avancement
+
+| Lot | Contenu | État |
+|---|---|---|
+| 1 | Socle, comptes, rôles, sécurité, trois langues, administration des utilisateurs, paramètres de paiement | Livré |
+| 2 | Accueil avec carrousels, catalogue et filtres, fiche projet, page studio, favoris, signalements, statistiques | À faire |
+| 3 | Espace développeur : formulaire, brouillons, aperçu, versions, statuts | À faire |
+| 4 | Modération : file, examen, décisions, signalements, historique | À faire |
+| 5 | Boost et paiements CCP / BaridiMob, campagnes | À faire |
+| 6 | Administration complète, recette de bout en bout, livraison finale | À faire |
+
+## Commandes utiles (développement)
+
+```bash
+php -S 127.0.0.1:8080 -t public public/index.php
+```
+
+```bash
+php tools/check-translations.php
+```
+
+```bash
+BASE=http://127.0.0.1:8080 INSTALL_KEY=... MAIL_DIR=private/storage/mail node tests/e2e-lot1.js
+```
+
+```bash
+python3 tools/build.py full pepite-lot1
+```
+
+```bash
+python3 tools/build.py patch 002 <commit-de-référence>
+```

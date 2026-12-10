@@ -8,13 +8,14 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8080';
 const KEY = process.env.INSTALL_KEY;
 const MAIL_DIR = process.env.MAIL_DIR || 'private/storage/mail';
 const SHOTS = process.argv[2] || null;
+const SCALE = SHOTS ? 2 : 1;
 const PW = 'phrase de passe sûre 2026';
 let failures = 0;
 const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); if (!cond) failures++; };
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = () => browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
+  const ctx = () => browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce', deviceScaleFactor: SCALE });
   const shot = async (page, name, full = true) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: full }); };
   const errorsOf = (page) => { const e = []; page.on('pageerror', (x) => e.push(x.message)); return e; };
 
@@ -49,10 +50,10 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
 
   // 3. Tentative d'inscription avec un rôle de gestion forgé
   const forged = await d.request.post(BASE + '/fr/inscription', { form: { role: 'admin' }, maxRedirects: 0 });
-  ok(forged.status() === 419 || forged.status() === 303, 'inscription : rôle forgé sans jeton CSRF rejeté');
+  ok(forged.status() === 403 && (await forged.text()).includes('Session expirée'), 'inscription : rôle forgé sans jeton CSRF rejeté (403)');
 
   // 4. Inscription client en arabe, RTL
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const cli = await c.newPage(); const cliErr = errorsOf(cli);
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', deviceScaleFactor: SCALE }); const cli = await c.newPage(); const cliErr = errorsOf(cli);
   await cli.goto(BASE + '/ar/inscription');
   ok((await cli.getAttribute('html', 'dir')) === 'rtl', 'arabe : dir="rtl" sur la page');
   await shot(cli, 'inscription-ar-mobile', false);
@@ -73,7 +74,7 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
 
   // 6. CSRF
   const noCsrf = await a.request.post(BASE + '/fr/admin/parametres', { form: { site_name: 'Piratage' }, maxRedirects: 0 });
-  ok(noCsrf.status() === 419, 'CSRF : POST admin sans jeton refusé (419)');
+  ok(noCsrf.status() === 403 && (await noCsrf.text()).includes('Session expirée'), 'CSRF : POST admin sans jeton refusé (403, « Session expirée »)');
 
   // 7. Gestion des rôles par l'admin
   await admin.goto(BASE + '/fr/admin/utilisateurs');
@@ -90,11 +91,13 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
   ok((await dev.goto(BASE + '/fr/admin/utilisateurs')).status() === 403, 'modérateur : gestion des rôles refusée (403)');
 
   // 8. Auto-protection de l'admin
-  await admin.goto(BASE + '/fr/admin/utilisateurs/1');
+  await admin.goto(BASE + '/fr/admin/utilisateurs?q=admin@');
+  await admin.click('a.u');
+  const selfUrl = admin.url();
   ok(await admin.isDisabled('#role'), 'admin : ne peut pas modifier son propre rôle (champ désactivé)');
   const tok = await admin.inputValue('form[action$="/role"] input[name=_csrf]');
-  await admin.request.post(BASE + '/fr/admin/utilisateurs/1/role', { form: { _csrf: tok, role: 'client' } });
-  await admin.goto(BASE + '/fr/admin/utilisateurs/1');
+  await admin.request.post(selfUrl + '/role', { form: { _csrf: tok, role: 'client' } });
+  await admin.goto(selfUrl);
   ok((await admin.textContent('.sm-head')).includes('Administrateur'), 'admin : requête forgée pour se rétrograder sans effet');
 
   // 9. Suspension : déconnexion immédiate puis restauration
@@ -143,7 +146,7 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
   ok((await admin.textContent('#ccp_rib-err')).includes('20 chiffres'), 'paramètres : RIB invalide refusé');
   await admin.fill('#ccp_holder_last_name', 'Exemple'); await admin.fill('#ccp_holder_first_name', 'Prénom');
   await admin.fill('#ccp_rib', '007 99999 0000000000 00'); await admin.fill('#receipt_email', 'recus@pepite.test');
-  await admin.fill('#contact_email', 'contact@pepite.test');
+  await admin.fill('#contact_email', 'contact+' + Date.now() + '@pepite.test');
   await admin.click('main form[method=post] button[type=submit]');
   ok((await admin.textContent('.flash')).includes('Paramètres enregistrés'), 'paramètres : coordonnées CCP enregistrées');
   await shot(admin, 'admin-parametres-fr');
@@ -157,11 +160,21 @@ const ok = (cond, label) => { console.log((cond ? 'OK   ' : 'FAIL ') + label); i
   await shot(admin, 'admin-utilisateurs-ar');
 
   // 13. Pages publiques et mobile
-  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const mp = await m.newPage(); const mErr = errorsOf(mp);
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', deviceScaleFactor: SCALE }); const mp = await m.newPage(); const mErr = errorsOf(mp);
   for (const u of ['/fr/', '/ar/', '/en/', '/ar/connexion', '/fr/catalogue', '/ar/sponsorise']) {
     await mp.goto(BASE + u);
-    const o = await mp.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    ok(o <= 0, 'mobile ' + u + ' : pas de défilement horizontal');
+    const o = await mp.evaluate(() => {
+      let worst = document.documentElement.scrollWidth - innerWidth;
+      document.querySelectorAll('body *').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || el.closest('details:not([open])') && !el.matches('summary, summary *')) return;
+        let p = el.parentElement, clipped = false;
+        while (p && p !== document.body) { if (getComputedStyle(p).overflowX !== 'visible') { clipped = true; break; } p = p.parentElement; }
+        if (!clipped) worst = Math.max(worst, r.right - innerWidth, -r.left);
+      });
+      return Math.round(worst);
+    });
+    ok(o <= 1, 'mobile ' + u + ' : pas de défilement horizontal (' + o + ')');
   }
   await mp.goto(BASE + '/ar/'); await shot(mp, 'accueil-ar-mobile', false);
   await mp.click('.mnav > summary'); await mp.waitForTimeout(150); await shot(mp, 'menu-ar-mobile', false);

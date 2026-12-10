@@ -6,6 +6,6 @@
     <a href="<?= href('/mentions-legales') ?>"><?= e(t('footer.legal')) ?></a>
     <a href="<?= href('/confidentialite') ?>"><?= e(t('footer.privacy')) ?></a>
     <span class="sp"></span>
-    <span class="copy">© <?= date('Y') ?> Pépite · <?= e(t('footer.free')) ?></span>
+    <span class="ft-copy">© <?= date('Y') ?> Pépite · <?= e(t('footer.free')) ?></span>
   </div>
 </footer>
